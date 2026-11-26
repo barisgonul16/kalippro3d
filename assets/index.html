@@ -38,22 +38,22 @@ body {
 .uygulama { position: relative; height: 100%; display: flex; flex-direction: column; }
 .serit {
   display: flex; align-items: center; gap: 10px;
-  padding-block: 8px;
+  padding-block: 5px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   background: var(--panel); border-bottom: 1px solid var(--cizgi);
 }
 .serit .ad { flex: 1 1 0; min-width: 0; }
 .serit h1 {
-  margin: 0; font-family: var(--font-etiket); font-weight: 700; font-size: 17px;
+  margin: 0; font-family: var(--font-etiket); font-weight: 700; font-size: 15px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .serit .alt { color: var(--soluk); font-size: 12.5px; font-variant-numeric: tabular-nums;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dugme {
-  font: 600 14px var(--font-etiket); letter-spacing: .02em;
+  font: 600 13.5px var(--font-etiket); letter-spacing: .02em;
   border: 1px solid var(--cizgi); background: var(--panel); color: var(--yazi);
-  border-radius: 8px; padding: 8px 12px; cursor: pointer; min-height: 38px;
+  border-radius: 8px; padding: 6px 10px; cursor: pointer; min-height: 34px;
   flex: none; display: inline-flex; align-items: center; gap: 6px;
 }
 .dugme.ana { background: var(--vurgu); color: var(--vurgu-yazi); border-color: var(--vurgu); }
@@ -61,8 +61,8 @@ body {
 .sahne { position: relative; flex: 1 1 auto; min-height: 0; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .yuzen {
-  position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); top: 12px;
-  display: flex; flex-direction: column; gap: 8px;
+  position: absolute; right: max(8px, env(safe-area-inset-right, 0px)); top: 8px;
+  display: flex; flex-direction: column; gap: 6px;
 }
 .yuzen .dugme { box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
 .durum {
@@ -84,38 +84,42 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 .kart dd { margin: 0; font-variant-numeric: tabular-nums; }
 .panel {
   background: var(--panel); border-top: 1px solid var(--cizgi);
-  padding-top: 10px;
-  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  padding-top: 6px;
+  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 10px;
+  display: grid; gap: 6px;
 }
-.satir { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.satir { display: flex; align-items: center; gap: 8px; }
 .satir .etiket { min-width: 3.2em; }
 .cip.kat[aria-pressed="true"] { background: var(--vurgu); color: var(--vurgu-yazi); border-color: var(--vurgu); }
 .etiket { font: 600 12px var(--font-etiket); letter-spacing: .08em; text-transform: uppercase; color: var(--soluk); }
 select {
   font: 500 15px var(--font-govde); color: var(--yazi); background: var(--zemin);
-  border: 1px solid var(--cizgi); border-radius: 8px; padding: 7px 10px; min-height: 38px;
-  flex: 1 1 160px; min-width: 0;
+  border: 1px solid var(--cizgi); border-radius: 8px; padding: 4px 8px; min-height: 32px;
+  flex: 1 1 0; min-width: 0;
 }
 .cipler { display: flex; flex-wrap: wrap; gap: 6px; }
 .cip {
-  font: 600 13.5px var(--font-etiket); border-radius: 999px; padding: 6px 12px;
+  font: 600 13px var(--font-etiket); border-radius: 999px; padding: 3px 10px;
   border: 1px solid var(--cizgi); background: transparent; color: var(--soluk);
-  cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 34px;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 30px;
 }
 .cip .nokta { width: 10px; height: 10px; border-radius: 3px; background: var(--renk); opacity: .35; }
 .cip[aria-pressed="true"] { color: var(--yazi); border-color: var(--yazi); }
 .cip[aria-pressed="true"] .nokta { opacity: 1; }
 .ipucu { color: var(--soluk); font-size: 12.5px; }
-.ozet { display: flex; gap: 8px; flex-wrap: wrap; }
+.ozet { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; gap: 4px; white-space: nowrap; overflow: hidden; }
+.ozet .soluk { color: var(--soluk); font-size: 12px; margin-right: 8px; }
+#kat-satir { flex: none; flex-wrap: nowrap; }
+#katlar { flex-wrap: nowrap; gap: 4px; }
+.katman-ac { flex: none; margin-left: auto; }
 .ozet .kutu {
   flex: 1 1 0; min-width: 0; border: 1px solid var(--cizgi); border-radius: 8px; padding: 6px 10px;
   display: grid; gap: 0;
 }
-.ozet .deger { font: 700 19px var(--font-etiket); font-variant-numeric: tabular-nums; }
-.ozet .deger small { font-size: 13px; font-weight: 600; color: var(--soluk); margin-left: 3px; }
+.ozet .deger { font: 700 15px var(--font-etiket); font-variant-numeric: tabular-nums; }
+.ozet .deger small { font-size: 12px; font-weight: 600; color: var(--soluk); margin-left: 2px; }
 .dugme[aria-pressed="true"].secmeli { background: var(--yazi); color: var(--panel); border-color: var(--yazi); }
 #ust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .olcum {
@@ -156,19 +160,17 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
 
   <section class="panel">
     <div class="satir">
-      <span class="etiket">Döküm</span>
       <select id="dokum" aria-label="Döküm"></select>
+      <div class="cipler" id="kat-satir" hidden><div class="cipler" id="katlar" role="group" aria-label="Kat"></div></div>
     </div>
-    <div class="satir" id="kat-satir" hidden>
-      <span class="etiket">Kat</span>
-      <div class="cipler" id="katlar" role="group" aria-label="Kat"></div>
+    <div class="satir">
+      <div class="ozet" id="ozet" hidden>
+        <span class="deger" id="ozet-m2"></span><span class="soluk">kalıp</span>
+        <span class="deger" id="ozet-m3"></span><span class="soluk">beton</span>
+      </div>
+      <button class="cip katman-ac" id="katman-ac" type="button" aria-expanded="false" aria-controls="katmanlar">Katmanlar ▾</button>
     </div>
-    <div class="ozet" id="ozet" hidden>
-      <div class="kutu"><span class="etiket">Kalıplanan yüzey</span><span class="deger" id="ozet-m2"></span></div>
-      <div class="kutu"><span class="etiket">Beton hacmi</span><span class="deger" id="ozet-m3"></span></div>
-    </div>
-    <div class="cipler" id="katmanlar" aria-label="Katmanlar"></div>
-    <div class="ipucu">Tek parmak: döndür · İki parmak: yakınlaştır ve kaydır · Dokun: parçayı seç</div>
+    <div class="cipler" id="katmanlar" aria-label="Katmanlar" hidden></div>
   </section>
 </div>
 
@@ -690,6 +692,11 @@ $("olc").addEventListener("click", (e) => {
   olcumYaz(); ciz_iste = true;
 });
 $("sigdir").addEventListener("click", sigdir);
+$("katman-ac").addEventListener("click", (e) => {
+  const k = $("katmanlar"); k.hidden = !k.hidden;
+  e.currentTarget.setAttribute("aria-expanded", String(!k.hidden));
+  e.currentTarget.textContent = k.hidden ? "Katmanlar ▾" : "Katmanlar ▴";
+});
 $("kenar").addEventListener("click", (e) => { gor.kenar = !gor.kenar; e.currentTarget.setAttribute("aria-pressed", String(gor.kenar)); ciz_iste = true; });
 new ResizeObserver(() => { ciz_iste = true; }).observe(tuval);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { ciz_iste = true; });
