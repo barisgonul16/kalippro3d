@@ -91,6 +91,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   display: grid; gap: 10px;
 }
 .satir { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.satir .etiket { min-width: 3.2em; }
+.cip.kat[aria-pressed="true"] { background: var(--vurgu); color: var(--vurgu-yazi); border-color: var(--vurgu); }
 .etiket { font: 600 12px var(--font-etiket); letter-spacing: .08em; text-transform: uppercase; color: var(--soluk); }
 select {
   font: 500 15px var(--font-govde); color: var(--yazi); background: var(--zemin);
@@ -157,6 +159,10 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
       <span class="etiket">Döküm</span>
       <select id="dokum" aria-label="Döküm"></select>
     </div>
+    <div class="satir" id="kat-satir" hidden>
+      <span class="etiket">Kat</span>
+      <div class="cipler" id="katlar" role="group" aria-label="Kat"></div>
+    </div>
     <div class="ozet" id="ozet" hidden>
       <div class="kutu"><span class="etiket">Kalıplanan yüzey</span><span class="deger" id="ozet-m2"></span></div>
       <div class="kutu"><span class="etiket">Beton hacmi</span><span class="deger" id="ozet-m3"></span></div>
@@ -183,7 +189,7 @@ const tuval = $("tuval");
 const gl = tuval.getContext("webgl2", { antialias: true, alpha: false });
 
 let M = null;            // yuklu model
-let gor = { dokum: -1, katman: new Set(), kenar: true };
+let gor = { dokum: -1, kat: 0, katman: new Set(), kenar: true };   // kat 0: tum katlar
 let kam = { yaw: -2.3, egim: 0.5, uzak: 1, hedef: [0, 0, 0], fov: 50 * Math.PI / 180, plan: false };
 let olc = { acik: false, a: null, b: null };   // olcum noktalari (merkezli dunya, mm)
 let kam3d = null;                              // 2D'ye gecmeden onceki 3D bakis
@@ -349,6 +355,7 @@ function sigdir() {
 function* gorunenGruplar(betonDahil) {
   for (const g of M.meta.gruplar) {
     if (gor.dokum >= 0 && g.dokum !== gor.dokum) continue;
+    if (gor.kat > 0 && (g.kat || 1) !== gor.kat) continue;
     if (!gor.katman.has(g.katman)) continue;
     if (!betonDahil && g.katman === "Beton") continue;
     yield g;
@@ -545,6 +552,7 @@ function secimYap(no, dortgen) {
     baslik = p.a; kod = p.k && p.k !== p.a ? p.k : "";
     if (p.o) satirlar.push(["Ölçü", p.o]);
     if (dok[p.d]) satirlar.push(["Döküm", dok[p.d].ad]);
+    if (p.kat && (M.meta.katlar || []).length > 1) satirlar.push(["Kat", p.kat + ". kat"]);
     if (p.z) satirlar.push(["Alt kot", "+" + (p.z / 1000).toFixed(2).replace(".", ",") + " m"]);
     if (p.k) {
       const ayni = M.meta.parcalar.filter((q) => q.k === p.k && q.d === p.d).length;
@@ -637,6 +645,22 @@ function paneliKur() {
   const tum = new Option("Tüm dökümler", "-1"); s.add(tum);
   M.meta.dokumler.forEach((d, i) => s.add(new Option(d.ad, String(i))));
   s.value = String(gor.dokum);
+  // katlar: 1. kat, 2. kat ... (2D ustte kat kat plan)
+  const katlar = M.meta.katlar || [];
+  $("kat-satir").hidden = katlar.length < 2;
+  const kk = $("katlar"); kk.replaceChildren();
+  for (const n of [0, ...katlar]) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "cip kat"; b.dataset.kat = String(n);
+    b.textContent = n ? n + ". kat" : "Tümü";
+    b.setAttribute("aria-pressed", gor.kat === n ? "true" : "false");
+    b.addEventListener("click", () => {
+      gor.kat = n;
+      for (const c of kk.children) c.setAttribute("aria-pressed", Number(c.dataset.kat) === n ? "true" : "false");
+      secimYap(null); olc.a = olc.b = null; olcumYaz(); sigdir();
+    });
+    kk.append(b);
+  }
   const kap = $("katmanlar"); kap.replaceChildren();
   for (const k of M.meta.katmanlar) {
     const [ad, renk] = KATMAN[k] || [k, "#999"];
@@ -678,7 +702,7 @@ async function ac(buf, kaynak) {
     const m = cozumle(await acil(buf));
     modelYukle(m);
     M = m; secimYap(null);
-    gor.dokum = -1; gor.katman = new Set(m.meta.katmanlar);
+    gor.dokum = -1; gor.kat = 0; gor.katman = new Set(m.meta.katmanlar);
     $("proje").textContent = m.meta.proje || "KalipPro 3D";
     const yuz = m.N.toLocaleString("tr-TR");
     $("alt").textContent = [kaynak, m.meta.dokumler.length + " döküm", m.meta.parcalar.length.toLocaleString("tr-TR") + " pano", m.meta.tarih].filter(Boolean).join(" · ");
