@@ -1,39 +1,28 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"></head><body>
 <title>KalipPro 3D Görüntüleyici</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
 <style>
 /* Tam ekran 3D tuval; ustte ince proje seridi, altta dokum + katman paneli,
    dokununca parca karti. Renkler masaustu 3D'nin turuncu pano / gri beton
    dunyasindan. */
-:root {
-  --zemin: #e4e8ec;         /* 3D arka plani */
-  --panel: #f7f8f9;
-  --cizgi: #cfd5db;
-  --yazi: #1d2329;
-  --soluk: #5d6873;
-  --vurgu: #d9641e;         /* pano turuncusu */
-  --vurgu-yazi: #ffffff;
-  --secim: #ffe000;
-  --font-govde: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-etiket: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+:root {                      /* gunes: santiyede okunur, yuksek kontrast */
+  --zemin: #ffffff; --panel: #ffffff; --cizgi: #5b6570; --yazi: #000000;
+  --soluk: #2b333b; --vurgu: #c2410c; --vurgu-yazi: #ffffff; --secim: #ffb000;
+  --font-govde: "Barlow", system-ui, -apple-system, Roboto, "Segoe UI", sans-serif;
+  --font-etiket: "Barlow Semi Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --zemin: #1b2026; --panel: #242a31; --cizgi: #38414b; --yazi: #e8ecef;
-    --soluk: #9aa5b0; --vurgu: #ef7a32; --vurgu-yazi: #1b1206; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --zemin: #1b2026; --panel: #242a31; --cizgi: #38414b; --yazi: #e8ecef;
-  --soluk: #9aa5b0; --vurgu: #ef7a32; --vurgu-yazi: #1b1206; color-scheme: dark;
+:root[data-tema="gece"] {
+  --zemin: #1b2026; --panel: #242a31; --cizgi: #55606b; --yazi: #f2f5f7;
+  --soluk: #b6c0ca; --vurgu: #ef7a32; --vurgu-yazi: #1b1206; --secim: #ffe000;
+  color-scheme: dark;
 }
 [hidden] { display: none !important; }
-html, body { height: 100%; }
+html, body { height: 100%; margin: 0; }
 body {
   background: var(--zemin); color: var(--yazi); font-family: var(--font-govde);
-  font-size: 15px; overflow: hidden; touch-action: none;
+  font-size: 16px; overflow: hidden; touch-action: none; -webkit-text-size-adjust: 100%;
 }
 .uygulama { position: relative; height: 100%; display: flex; flex-direction: column; }
 .serit {
@@ -51,9 +40,9 @@ body {
 .serit .alt { color: var(--soluk); font-size: 12.5px; font-variant-numeric: tabular-nums;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dugme {
-  font: 600 13.5px var(--font-etiket); letter-spacing: .02em;
-  border: 1px solid var(--cizgi); background: var(--panel); color: var(--yazi);
-  border-radius: 8px; padding: 6px 10px; cursor: pointer; min-height: 34px;
+  font: 700 15px var(--font-etiket); letter-spacing: .01em;
+  border: 2px solid var(--cizgi); background: var(--panel); color: var(--yazi);
+  border-radius: 8px; padding: 6px 10px; cursor: pointer; min-height: 42px; min-width: 64px; justify-content: center;
   flex: none; display: inline-flex; align-items: center; gap: 6px;
 }
 .dugme.ana { background: var(--vurgu); color: var(--vurgu-yazi); border-color: var(--vurgu); }
@@ -90,45 +79,44 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: grid; gap: 6px;
 }
-.satir { display: flex; align-items: center; gap: 8px; }
+.satir { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
 .satir .etiket { min-width: 3.2em; }
 .cip.kat[aria-pressed="true"] { background: var(--vurgu); color: var(--vurgu-yazi); border-color: var(--vurgu); }
 .etiket { font: 600 12px var(--font-etiket); letter-spacing: .08em; text-transform: uppercase; color: var(--soluk); }
 select {
   font: 500 15px var(--font-govde); color: var(--yazi); background: var(--zemin);
-  border: 1px solid var(--cizgi); border-radius: 8px; padding: 4px 8px; min-height: 32px;
-  flex: 1 1 0; min-width: 0;
+  border: 1px solid var(--cizgi); border-radius: 8px; padding: 4px 8px; min-height: 40px;
+  flex: 1 1 96px; min-width: 0;
 }
 .cipler { display: flex; flex-wrap: wrap; gap: 6px; }
 .cip {
-  font: 600 13px var(--font-etiket); border-radius: 999px; padding: 3px 10px;
+  font: 700 15px var(--font-etiket); border-radius: 999px; padding: 4px 10px;
   border: 1px solid var(--cizgi); background: transparent; color: var(--soluk);
-  cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 30px;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 38px;
 }
-.cip .nokta { width: 10px; height: 10px; border-radius: 3px; background: var(--renk); opacity: .35; }
+.cip .nokta { width: 12px; height: 12px; border-radius: 3px; background: var(--renk); opacity: .35; }
 .cip[aria-pressed="true"] { color: var(--yazi); border-color: var(--yazi); }
 .cip[aria-pressed="true"] .nokta { opacity: 1; }
 .ipucu { color: var(--soluk); font-size: 12.5px; }
-.ozet { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; gap: 4px; white-space: nowrap; overflow: hidden; }
-.ozet .soluk { color: var(--soluk); font-size: 12px; margin-right: 8px; }
-#kat-satir { flex: none; flex-wrap: nowrap; }
-#katlar { flex-wrap: nowrap; gap: 4px; }
+.ozet { flex: 1 1 170px; min-width: 0; display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+.ozet .soluk { color: var(--soluk); font-size: 14px; margin-right: 4px; }
+#kat-satir { flex: none; max-width: 100%; }
+#katlar { gap: 4px; }
 .katman-ac { flex: none; margin-left: auto; }
 .ozet .kutu {
   flex: 1 1 0; min-width: 0; border: 1px solid var(--cizgi); border-radius: 8px; padding: 6px 10px;
   display: grid; gap: 0;
 }
-.ozet .deger { font: 700 15px var(--font-etiket); font-variant-numeric: tabular-nums; }
-.ozet .deger small { font-size: 12px; font-weight: 600; color: var(--soluk); margin-left: 2px; }
+.ozet .deger { font: 700 16px var(--font-etiket); font-variant-numeric: tabular-nums; }
+.ozet .deger small { font-size: 14px; font-weight: 600; color: var(--soluk); margin-left: 2px; }
 .dugme[aria-pressed="true"].secmeli { background: var(--yazi); color: var(--panel); border-color: var(--yazi); }
-#cizim-img {
-  position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none;
-  max-width: none; user-select: none; -webkit-user-drag: none;
-}
+#cizim { pointer-events: none; }
+#sahne[data-kip="2d"] #kenar { display: none; }
+#sahne[data-kip="2d"] .kart { top: 52px; }
 .cizim-ad {
   position: absolute; left: max(8px, env(safe-area-inset-left, 0px)); top: 8px;
   background: var(--panel); border: 1px solid var(--cizgi); border-radius: 8px;
-  padding: 4px 10px; font: 600 13.5px var(--font-etiket); pointer-events: none;
+  padding: 4px 10px; font: 700 15px var(--font-etiket); pointer-events: none;
 }
 #ust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .olcum {
@@ -155,7 +143,7 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
 
   <div class="sahne" id="sahne">
     <canvas id="tuval" aria-label="3D kalıp modeli"></canvas>
-    <img id="cizim-img" alt="2D kat çizimi" hidden>
+    <canvas id="cizim" aria-label="2D kat planı" hidden></canvas>
     <canvas id="ust" aria-hidden="true"></canvas>
     <div class="cizim-ad" id="cizim-ad" hidden></div>
     <div class="durum" id="durum">Model yükleniyor…</div>
@@ -164,7 +152,8 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
       <button class="dugme" id="sigdir" type="button">Sığdır</button>
       <button class="dugme secmeli" id="plan" type="button" aria-pressed="false">2D</button>
       <button class="dugme secmeli" id="olc" type="button" aria-pressed="false">Ölç</button>
-      <button class="dugme" id="kenar" type="button" aria-pressed="true">Çizgi</button>
+      <button class="dugme secmeli" id="kenar" type="button" aria-pressed="true">Çizgi</button>
+      <button class="dugme" id="tema" type="button">Gece</button>
     </div>
     <div class="olcum" id="olcum" hidden></div>
   </div>
@@ -202,12 +191,12 @@ const tuval = $("tuval");
 const gl = tuval.getContext("webgl2", { antialias: true, alpha: false });
 
 let M = null;            // yuklu model
-let gor = { dokum: -1, kat: 0, katman: new Set(), kenar: true };   // kat 0: tum katlar
+let gor = { dokum: -1, kat: 0, katman: new Set(), kenar: true, tema: "gunes" };   // kat 0: tum katlar
 let kam = { yaw: -2.3, egim: 0.5, uzak: 1, hedef: [0, 0, 0], fov: 50 * Math.PI / 180, plan: false };
 let olc = { acik: false, a: null, b: null };   // olcum noktalari (merkezli dunya, mm)
 let kam3d = null;                              // 2D'ye gecmeden onceki 3D bakis
 // 2D cizim: ekran = svg * s + (tx, ty); svg -> plan mm: x = a*sx + b, y = c*sy + d
-let cz = { acik: false, c: null, url: null, s: 1, tx: 0, ty: 0 };
+let cz = { acik: false, c: null, s: 1, tx: 0, ty: 0, kat3d: 0 };
 let secili = null;       // parca no
 let ciz_iste = true;
 
@@ -260,9 +249,9 @@ out vec4 vRenk;
 void main(){ vec3 p = (aPos - 0.5) * uOlcek; vRenk = aRenk; gl_Position = uMVP * vec4(p, 1.0); }`;
 const FS = `#version 300 es
 precision mediump float;
-in vec4 vRenk; uniform vec4 uTek; uniform float uTekMi;
+in vec4 vRenk; uniform vec4 uTek; uniform float uTekMi; uniform float uGun;
 out vec4 o;
-void main(){ o = mix(vRenk, uTek, uTekMi); }`;
+void main(){ vec4 c = vRenk; c.rgb = mix(c.rgb, pow(c.rgb, vec3(0.5)), uGun); o = mix(c, uTek, uTekMi); }`;
 
 let prog, loc, vao, ibYuz, ibKenar, ibSecim = null, secimSay = 0, secimKenarSay = 0, ibSecimKenar = null;
 
@@ -279,7 +268,7 @@ function glHazirla() {
   loc = {
     pos: gl.getAttribLocation(prog, "aPos"), renk: gl.getAttribLocation(prog, "aRenk"),
     mvp: gl.getUniformLocation(prog, "uMVP"), olcek: gl.getUniformLocation(prog, "uOlcek"),
-    tek: gl.getUniformLocation(prog, "uTek"), tekMi: gl.getUniformLocation(prog, "uTekMi"),
+    tek: gl.getUniformLocation(prog, "uTek"), tekMi: gl.getUniformLocation(prog, "uTekMi"), gun: gl.getUniformLocation(prog, "uGun"),
   };
 }
 
@@ -295,14 +284,21 @@ function modelYukle(m) {
     const b = i * 4, j = i * 6;
     yuz[j] = b; yuz[j + 1] = b + 1; yuz[j + 2] = b + 2; yuz[j + 3] = b; yuz[j + 4] = b + 2; yuz[j + 5] = b + 3;
   }
+  // betonun dik yuzlerine de kenar: beyaz zeminde saydam beton secilsin
+  const kenarli = (i, g) => {
+    if (g.katman !== "Beton") return m.bayrak[i] & 1;
+    const b = i * 12, q = m.Q;
+    if (q[b + 6] === q[b + 9] && q[b + 7] === q[b + 10] && q[b + 8] === q[b + 11]) return 0;
+    return q[b + 2] !== q[b + 8] || q[b + 2] !== q[b + 5] ? 1 : 0;
+  };
   let kenarSay = 0;
-  for (let i = 0; i < N; i++) if (m.bayrak[i] & 1) kenarSay++;
+  for (const g of m.meta.gruplar) for (let i = g.bas; i < g.bas + g.say; i++) if (kenarli(i, g)) kenarSay++;
   const kenar = new Uint32Array(kenarSay * 8);
   let k = 0;
   for (const g of m.meta.gruplar) {
     g.kBas = k / 8;
     for (let i = g.bas; i < g.bas + g.say; i++) {
-      if (!(m.bayrak[i] & 1)) continue;
+      if (!kenarli(i, g)) continue;
       const b = i * 4;
       kenar.set([b, b + 1, b + 1, b + 2, b + 2, b + 3, b + 3, b], k); k += 8;
     }
@@ -320,6 +316,16 @@ function modelYukle(m) {
   const alt = m.meta.alt, ust = m.meta.ust;
   m.olcek = [0, 1, 2].map((i) => Math.max(ust[i] - alt[i], 1e-6));
   m.boyut = Math.hypot(...m.olcek);
+  // 64'luk dortgen obeklerinin kutusu (dokunulan parcayi hizli bulmak icin)
+  m.kutu = new Float32Array(((N + 63) >> 6) * 6);
+  for (let k = 0; k < m.kutu.length / 6; k++) {
+    const o = k * 6, son = Math.min(N, (k + 1) * 64) * 12;
+    for (let x = 0; x < 3; x++) {
+      let lo = 65535, hi = 0;
+      for (let t = k * 768 + x; t < son; t += 3) { const v = m.Q[t]; if (v < lo) lo = v; if (v > hi) hi = v; }
+      m.kutu[o + x] = (lo / 65535 - 0.5) * m.olcek[x] - 2; m.kutu[o + 3 + x] = (hi / 65535 - 0.5) * m.olcek[x] + 2;
+    }
+  }
 }
 
 // ---- kamera ----
@@ -398,6 +404,8 @@ function ciz() {
   sonMVP = mvp(w, h);
   gl.uniformMatrix4fv(loc.mvp, false, sonMVP);
   gl.uniform3fv(loc.olcek, M.olcek);
+  const gun = gor.tema !== "gece";
+  gl.uniform1f(loc.gun, gun ? 1 : 0);
   gl.uniform1f(loc.tekMi, 0);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.depthMask(true);
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
@@ -406,9 +414,9 @@ function ciz() {
   gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   if (gor.kenar) {
-    gl.uniform1f(loc.tekMi, 1); gl.uniform4f(loc.tek, 0, 0, 0, 0.45 * Math.min(1, 25000 / kam.uzak));
+    gl.uniform1f(loc.tekMi, 1); gl.uniform4f(loc.tek, 0, 0, 0, (gun ? 0.8 : 0.45) * Math.min(1, (gun ? 40000 : 25000) / kam.uzak));
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibKenar);
-    for (const g of gorunenGruplar(false)) if (g.kSay) gl.drawElements(gl.LINES, g.kSay * 8, gl.UNSIGNED_INT, g.kBas * 32);
+    for (const g of gorunenGruplar(true)) if (g.kSay) gl.drawElements(gl.LINES, g.kSay * 8, gl.UNSIGNED_INT, g.kBas * 32);
   }
   if (ibSecim && secimSay) {
     gl.uniform1f(loc.tekMi, 1); gl.uniform4f(loc.tek, 1, 0.88, 0, 0.45);
@@ -419,7 +427,7 @@ function ciz() {
     gl.drawElements(gl.LINES, secimKenarSay, gl.UNSIGNED_INT, 0);
   }
   // beton en son, saydam, derinlige yazmaz
-  gl.uniform1f(loc.tekMi, 0); gl.depthMask(false);
+  gl.uniform1f(loc.tekMi, gun ? 1 : 0); gl.uniform4f(loc.tek, 0.42, 0.56, 0.74, 0.45); gl.depthMask(false);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibYuz);
   for (const g of gorunenGruplar(true)) if (g.katman === "Beton") gl.drawElements(gl.TRIANGLES, g.say * 6, gl.UNSIGNED_INT, g.bas * 24);
   gl.depthMask(true); gl.bindVertexArray(null);
@@ -456,7 +464,7 @@ function hexRgb(h) {
   const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); if (!m) return [0.9, 0.9, 0.9];
   const n = parseInt(m[1], 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
 }
-function dongu() { if (ciz_iste) { ciz_iste = false; ciz(); ustCiz(); } requestAnimationFrame(dongu); }
+function dongu() { if (ciz_iste) { ciz_iste = false; if (cz.acik && cz.c) czCiz(); else ciz(); ustCiz(); } requestAnimationFrame(dongu); }
 
 // ---- secim (dokunulan noktadaki en yakin parca) ----
 function isin(px, py) {          // ekran noktasindan isin (merkezli dunya)
@@ -478,6 +486,16 @@ function isabet(px, py) {        // {dortgen, nokta} ya da null
   const P = new Float64Array(12);
   for (const g of gorunenGruplar(false)) {
     for (let i = g.bas; i < g.bas + g.say; i++) {
+      if (i === g.bas || (i & 63) === 0) {        // obek kutusuna degmeyen isin atlar
+        const kb = (i >> 6) * 6; let t0 = 0, t1 = enYakin;
+        for (let x = 0; x < 3; x++) {
+          const inv = 1 / (d[x] || 1e-12);
+          let u0 = (M.kutu[kb + x] - o[x]) * inv, u1 = (M.kutu[kb + 3 + x] - o[x]) * inv;
+          if (u0 > u1) { const q = u0; u0 = u1; u1 = q; }
+          if (u0 > t0) t0 = u0; if (u1 < t1) t1 = u1;
+        }
+        if (t0 > t1) { i |= 63; continue; }
+      }
       const b = i * 12;
       for (let k = 0; k < 12; k++) P[k] = (Q[b + k] / 65535 - 0.5) * s[k % 3];
       for (const [i1, i2] of [[3, 6], [6, 9]]) {
@@ -512,7 +530,7 @@ function kose(h, px, py) {       // dokunulan yuzun 18 px icindeki kosesine yapi
 function sec(px, py) {
   if (!M) return;
   if (olc.acik) { olcumNoktasi(px, py); return; }
-  if (cz.acik) return;
+  if (cz.acik) { czSec(px, py); return; }
   const h = isabet(px, py);
   let i = h ? h.dortgen : -1;
   if (i >= 0 && M.parca[i] === YOK) i = -1;
@@ -522,7 +540,8 @@ const sayi = (v, b) => v.toLocaleString("tr-TR", { minimumFractionDigits: b, max
 function olcumNoktasi(px, py) {
   if (cz.acik) {
     const rc = tuval.getBoundingClientRect();
-    const p = { cz: true, sx: (px - rc.left - cz.tx) / cz.s, sy: (py - rc.top - cz.ty) / cz.s };
+    const [sx, sy] = czUc((px - rc.left - cz.tx) / cz.s, (py - rc.top - cz.ty) / cz.s);
+    const p = { cz: true, sx, sy };
     if (!olc.a || olc.b) { olc.a = p; olc.b = null; } else olc.b = p;
     olcumYaz(); ciz_iste = true; return;
   }
@@ -616,113 +635,249 @@ function secimYap(no, dortgen) {
 
 // ---- dokunma / fare ----
 const isaret = new Map();
-let hareket = null, tikla = null;
+let tikla = null, don = null;
+const tan = () => Math.tan(kam.fov / 2);
+const eksen3 = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k];
+// Hareket basinda: hedef derinligi dokunulan yuzeye tasinir (goruntu
+// degismez), donme merkezi secilir. Merkez bosta asili kalinca gorunen yuzey
+// parmagin tersine donuyordu (2026-11-30).
+function capa(px, py) {
+  don = null;
+  if (!M || kam.plan || cz.acik) return;
+  const rc = tuval.getBoundingClientRect();
+  const { e, f } = eksenler();
+  const h = isabet(px, py), k = gorunenKutu();
+  const derin = (q) => nokta(alt3(q, e), f);
+  const uzakMi = Math.hypot(...alt3(k.m, e)) > k.cap * 0.9;       // model butunuyle gorunuyor
+  const s = h || isabet(rc.left + rc.width / 2, rc.top + rc.height / 2);
+  let merkez = s ? s.nokta : uzakMi ? k.m : kam.hedef;
+  const d = derin(merkez);
+  if (d > 50) { kam.uzak = d; kam.hedef = eksen3(e, f, d); }
+  if (uzakMi && (!h || derin(h.nokta) < derin(k.m))) merkez = k.m;
+  // tam usten bakarken merkezin ust yarisindan tutulursa yon cevrilir
+  const em = ekrana(merkez);
+  const ters = Math.sin(kam.egim) > 0.85 && em && py - rc.top < em[1] - 20;
+  don = { p: merkez, yon: ters ? -1 : 1 };
+}
+function dondur(dx, dy) {
+  if (!don) return;
+  const a = eksenler(), v = alt3(don.p, a.e);
+  const k = [nokta(v, a.r), nokta(v, a.u), nokta(v, a.f)];
+  kam.yaw -= don.yon * dx * 0.008;
+  kam.egim = Math.min(1.55, Math.max(-0.5, kam.egim + dy * 0.008));
+  const b = eksenler();               // merkez ekranda ayni yerde kalir
+  let e = eksen3(don.p, b.r, -k[0]); e = eksen3(e, b.u, -k[1]); e = eksen3(e, b.f, -k[2]);
+  kam.hedef = eksen3(e, b.f, kam.uzak);
+}
+function yakinlas(f, px, py) {        // parmaklarin ortasindaki nokta sabit
+  const rc = tuval.getBoundingClientRect(), { r, u } = eksenler();
+  const mx = px - rc.left - rc.width / 2, my = py - rc.top - rc.height / 2;
+  const yeni = sinirla(kam.uzak * f), fark = 2 * (kam.uzak - yeni) * tan() / rc.height;
+  kam.hedef = eksen3(eksen3(kam.hedef, r, mx * fark), u, -my * fark);
+  kam.uzak = yeni; ciz_iste = true;
+}
+function gorunenKutu() {              // gorunen modelin kutusu (secim degisince yenilenir)
+  const anahtar = [gor.dokum, gor.kat, [...gor.katman].join()].join("|");
+  if (M.gk && M.gk.anahtar === anahtar) return M.gk;
+  const lo = [1e12, 1e12, 1e12], hi = [-1e12, -1e12, -1e12];
+  for (const g of gorunenGruplar(true)) for (let k = g.bas >> 6; k <= (g.bas + g.say - 1) >> 6; k++) {
+    for (let x = 0; x < 3; x++) { lo[x] = Math.min(lo[x], M.kutu[k * 6 + x]); hi[x] = Math.max(hi[x], M.kutu[k * 6 + 3 + x]); }
+  }
+  if (lo[0] > hi[0]) { for (let x = 0; x < 3; x++) { lo[x] = -M.olcek[x] / 2; hi[x] = M.olcek[x] / 2; } }
+  const m = [0, 1, 2].map((x) => (lo[x] + hi[x]) / 2);
+  return (M.gk = { anahtar, m, cap: Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2 });
+}
+function orta() {
+  const v = [...isaret.values()].slice(0, 2);
+  return v.length < 2 ? { x: v[0].x, y: v[0].y, a: 0 }
+    : { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2, a: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) };
+}
+function yeniden() { if (isaret.size) { const o = orta(); capa(o.x, o.y); } }
 tuval.addEventListener("pointerdown", (e) => {
-  tuval.setPointerCapture(e.pointerId);
+  if (e.isPrimary) isaret.clear();    // kacan birakma olayi hayalet parmak birakmasin
+  try { tuval.setPointerCapture(e.pointerId); } catch (_) { /* yapay olay */ }
   isaret.set(e.pointerId, { x: e.clientX, y: e.clientY, tus: e.button, shift: e.shiftKey });
   tikla = isaret.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
-  hareket = null;
+  yeniden();
 });
 tuval.addEventListener("pointermove", (e) => {
   const p = isaret.get(e.pointerId); if (!p) return;
-  const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  if (tikla && Math.hypot(e.clientX - tikla.x, e.clientY - tikla.y) > 8) tikla = null;
-  if (cz.acik) {
-    if (isaret.size === 1) { cz.tx += dx; cz.ty += dy; }
-    else if (isaret.size === 2) {
-      const [a, b] = [...isaret.values()];
-      const once = Math.hypot(a.x - b.x, a.y - b.y), ox = (a.x + b.x) / 2, oy = (a.y + b.y) / 2;
-      p.x = e.clientX; p.y = e.clientY;
-      const [a2, b2] = [...isaret.values()];
-      const sonra = Math.hypot(a2.x - b2.x, a2.y - b2.y);
-      const rc = tuval.getBoundingClientRect();
-      if (once > 0 && sonra > 0) czYakinlas(sonra / once, ox - rc.left, oy - rc.top);
-      cz.tx += (a2.x + b2.x) / 2 - ox; cz.ty += (a2.y + b2.y) / 2 - oy;
-      czUygula(); return;
-    }
-    p.x = e.clientX; p.y = e.clientY; czUygula(); return;
+  if (tikla) {                        // titreyen parmak dokunmayi bozmasin
+    if (Math.hypot(e.clientX - tikla.x, e.clientY - tikla.y) <= 8) return;
+    tikla = null; p.x = e.clientX; p.y = e.clientY; return;
   }
+  const once = orta(), dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  const son = orta();
   if (isaret.size === 1) {
-    if (p.tus === 2 || p.tus === 1 || p.shift) kaydir(dx, dy);
-    else if (kam.plan) kaydir(dx, dy);
-    else { kam.yaw -= dx * 0.008; kam.egim = Math.min(1.55, Math.max(-1.2, kam.egim + dy * 0.008)); }
+    if (cz.acik) { cz.tx += dx; cz.ty += dy; }
+    else if (kam.plan || p.tus === 2 || p.tus === 1 || p.shift) kaydir(dx, dy);
+    else dondur(dx, dy);
   } else if (isaret.size === 2) {
-    const [a, b] = [...isaret.values()];
-    const once = Math.hypot(a.x - b.x, a.y - b.y);
-    const ox = (a.x + b.x) / 2, oy = (a.y + b.y) / 2;
-    p.x = e.clientX; p.y = e.clientY;
-    const [a2, b2] = [...isaret.values()];
-    const sonra = Math.hypot(a2.x - b2.x, a2.y - b2.y);
-    if (once > 0 && sonra > 0) kam.uzak = sinirla(kam.uzak * once / sonra);
-    kaydir((a2.x + b2.x) / 2 - ox, (a2.y + b2.y) / 2 - oy);
-    ciz_iste = true; return;
+    if (cz.acik) {
+      const rc = tuval.getBoundingClientRect();
+      if (once.a > 0 && son.a > 0) czYakinlas(son.a / once.a, once.x - rc.left, once.y - rc.top);
+      cz.tx += son.x - once.x; cz.ty += son.y - once.y;
+    } else {
+      if (once.a > 0 && son.a > 0) yakinlas(once.a / son.a, once.x, once.y);
+      kaydir(son.x - once.x, son.y - once.y);
+    }
   }
-  p.x = e.clientX; p.y = e.clientY; ciz_iste = true;
+  ciz_iste = true;
 });
 function birak(e) {
-  if (tikla && isaret.size === 1 && performance.now() - tikla.t < 450 && e.type === "pointerup") sec(e.clientX, e.clientY);
-  isaret.delete(e.pointerId); tikla = null;
+  if (!isaret.has(e.pointerId)) return;
+  if (tikla && isaret.size === 1 && performance.now() - tikla.t < 600 && e.type === "pointerup") sec(e.clientX, e.clientY);
+  isaret.delete(e.pointerId); tikla = null; yeniden();
 }
-tuval.addEventListener("pointerup", birak);
-tuval.addEventListener("pointercancel", birak);
+for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) tuval.addEventListener(t, birak);
 tuval.addEventListener("contextmenu", (e) => e.preventDefault());
 tuval.addEventListener("wheel", (e) => {
-  if (!cz.acik) return;
   e.preventDefault(); const rc = tuval.getBoundingClientRect();
-  czYakinlas(Math.exp(-e.deltaY * 0.0015), e.clientX - rc.left, e.clientY - rc.top); czUygula();
+  if (cz.acik) czYakinlas(Math.exp(-e.deltaY * 0.0015), e.clientX - rc.left, e.clientY - rc.top);
+  else { capa(e.clientX, e.clientY); yakinlas(Math.exp(e.deltaY * 0.0015), e.clientX, e.clientY); }
+  ciz_iste = true;
 }, { passive: false });
-tuval.addEventListener("wheel", (e) => { if (cz.acik) return; e.preventDefault(); kam.uzak = sinirla(kam.uzak * Math.exp(e.deltaY * 0.0015)); ciz_iste = true; }, { passive: false });
 function sinirla(u) { return Math.min(Math.max(u, 300), (M ? M.boyut : 1e5) * 6); }
 function kaydir(dx, dy) {
-  const { r, u } = eksenler();
-  const olc = 2 * kam.uzak * Math.tan(kam.fov / 2) / tuval.clientHeight;
-  for (let i = 0; i < 3; i++) kam.hedef[i] += (-dx * r[i] + dy * u[i]) * olc;
+  const { r, u } = eksenler(), o = 2 * kam.uzak * tan() / tuval.clientHeight;
+  kam.hedef = eksen3(eksen3(kam.hedef, r, -dx * o), u, dy * o);
   ciz_iste = true;
 }
 
-// ---- 2D kat cizimi ----
+// ---- 2D kat cizimi: masaustu planinin vektorleri, adlar okunur boyda ----
+const CIZIM_ACILIS = 0.07;            // ekran px / mm: pano adlari okunur
+function baski(h) {                   // koyu zemin rengi -> beyazda okunur (report_pdf baski_rengi)
+  const n = parseInt(h.slice(1), 16), R = (n >> 16) / 255, G = (n >> 8 & 255) / 255, B = (n & 255) / 255;
+  const mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2, c = mx - mn;
+  const sat = c ? c / (1 - Math.abs(2 * l - 1)) : 0;
+  const yl = sat < 0.2 ? Math.min(l, 1 - l) : Math.min(l, 0.32);
+  let hu = 0;
+  if (c) hu = mx === R ? ((G - B) / c + 6) % 6 : mx === G ? (B - R) / c + 2 : (R - G) / c + 4;
+  return "hsl(" + hu * 60 + " " + sat * 100 + "% " + yl * 100 + "%)";
+}
+function svgCoz(c) {
+  if (c.hazir) return c.hazir;
+  const doc = new DOMParser().parseFromString(new TextDecoder().decode(c.svg), "image/svg+xml");
+  const dolgu = [], cizgi = new Map(), yazi = [], uc = [];
+  for (const g of doc.querySelectorAll("g[transform]")) {
+    const m = (g.getAttribute("transform").match(/-?[\d.]+(?:e[-+]?\d+)?/g) || []).map(Number);
+    if (m.length !== 6) continue;
+    const dm = new DOMMatrix(m), fill = g.getAttribute("fill") || "none", st = g.getAttribute("stroke") || "none";
+    const fo = Number(g.getAttribute("fill-opacity") || 1), so = Number(g.getAttribute("stroke-opacity") || 1);
+    const w = Number(g.getAttribute("stroke-width") || 1), kesik = g.getAttribute("stroke-dasharray") || "";
+    for (const el of g.children) {
+      const ad = el.tagName;
+      if (ad === "text") {
+        const q = dm.transformPoint({ x: 0, y: Number(el.getAttribute("y") || 0) * 0.5 });
+        yazi.push([q.x, q.y, Math.atan2(m[1], m[0]) * 180 / Math.PI, 1e9, el.textContent.trim(), 0, 0]);
+        continue;
+      }
+      let d = el.getAttribute("d");
+      const sy = (k) => Number(el.getAttribute(k) || 0);
+      if (ad === "rect") d = "M" + sy("x") + "," + sy("y") + "h" + sy("width") + "v" + sy("height") + "h" + -sy("width") + "Z";
+      else if (ad === "polyline" || ad === "polygon") d = "M" + (el.getAttribute("points") || "").trim().replace(/\s+/g, " L") + (ad === "polygon" ? "Z" : "");
+      else if (ad === "line") d = "M" + sy("x1") + "," + sy("y1") + "L" + sy("x2") + "," + sy("y2");
+      else if (ad === "circle" || ad === "ellipse") {
+        const rx = sy(ad === "circle" ? "r" : "rx"), ry = sy(ad === "circle" ? "r" : "ry");
+        d = "M" + (sy("cx") - rx) + "," + sy("cy") + "a" + rx + "," + ry + " 0 1 0 " + 2 * rx + ",0a" + rx + "," + ry + " 0 1 0 " + -2 * rx + ",0Z";
+      }
+      if (!d || fill === "#1e2024" || st === "#34383e" || st === "#484e56") continue;   // eski dosya: zemin, izgara
+      const yol = new Path2D(); yol.addPath(new Path2D(d), dm);
+      if (/^#[0-9a-f]{6}$/i.test(fill) && fo > 0) dolgu.push({ yol, renk: fill, o: fo });
+      if (/^#[0-9a-f]{6}$/i.test(st) && so > 0) {
+        const olcekli = el.getAttribute("vector-effect") !== "non-scaling-stroke" && w > 3;
+        const kal = olcekli ? w * Math.hypot(m[0], m[1]) : w, anahtar = [st, so, kal, olcekli, kesik].join("|");
+        let t = cizgi.get(anahtar);
+        if (!t) cizgi.set(anahtar, t = { yol: new Path2D(), renk: st, o: so, kal, olcekli, kesik: (kesik.match(/[\d.]+/g) || []).map(Number) });
+        t.yol.addPath(yol);
+      }
+      if (so > 0.5 || fo > 0.5) for (const q of d.matchAll(/[ML]\s*(-?[\d.e+-]+)[ ,](-?[\d.e+-]+)/g)) {
+        const t = dm.transformPoint({ x: Number(q[1]), y: Number(q[2]) }); uc.push(t.x, t.y);
+      }
+    }
+  }
+  const ek = c.etiketler && c.etiketler.length ? c.etiketler.concat(yazi) : yazi;
+  return (c.hazir = { dolgu, cizgi: [...cizgi.values()], etiket: ek, uc: new Float32Array(uc) });
+}
+const olculen = new Map();
+function czCiz() {
+  const k = $("cizim"), dpr = Math.min(window.devicePixelRatio || 1, 3), gun = gor.tema !== "gece";
+  const w = k.clientWidth, h = k.clientHeight, W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (k.width !== W || k.height !== H) { k.width = W; k.height = H; }
+  const g = k.getContext("2d", { alpha: false }), v = svgCoz(cz.c);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--zemin").trim(); g.fillRect(0, 0, W, H);
+  g.setTransform(dpr * cz.s, 0, 0, dpr * cz.s, dpr * cz.tx, dpr * cz.ty);
+  for (const d of v.dolgu) { g.globalAlpha = gun ? Math.min(1, d.o * 1.6) : d.o; g.fillStyle = d.renk; g.fill(d.yol, "evenodd"); }
+  g.lineJoin = "miter"; g.lineCap = "butt";
+  for (const c of v.cizgi) {
+    g.globalAlpha = gun ? Math.max(c.o, 0.3) : c.o; g.strokeStyle = gun ? baski(c.renk) : c.renk;
+    g.lineWidth = c.olcekli ? c.kal : Math.min(c.kal, 3) * (gun ? 1.15 : 1) / cz.s;
+    g.setLineDash(c.kesik.map((x) => x * g.lineWidth)); g.stroke(c.yol);
+  }
+  g.setLineDash([]); g.globalAlpha = 1;
+  // malzeme adlari: panonun boyuna sigan en uzun yazilis, ust uste binmeden
+  const boy = 13, kutular = [];
+  g.font = "700 " + boy + "px " + getComputedStyle(document.body).fontFamily;
+  g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 4;
+  const gen = (t) => { let x = olculen.get(t); if (x === undefined) olculen.set(t, x = g.measureText(t).width); return x; };
+  for (const [x, y, aci, uz, ad, nx, ny] of v.etiket) {
+    const L = uz * cz.s * 1.08;
+    let t = ad; if (gen(t) > L) t = ad.replace(/^PNL-/, "");
+    if (gen(t) > L) continue;
+    const px = x * cz.s + cz.tx + nx * (boy / 2 + 4), py = y * cz.s + cz.ty + ny * (boy / 2 + 4);
+    const rad = aci * Math.PI / 180, ca = Math.abs(Math.cos(rad)), sa = Math.abs(Math.sin(rad));
+    const ex = (gen(t) * ca + boy * sa) / 2, ey = (gen(t) * sa + boy * ca) / 2;
+    if (px + ex < 0 || px - ex > w || py + ey < 0 || py - ey > h) continue;
+    if (kutular.some((q) => Math.abs(q[0] - px) < q[2] + ex && Math.abs(q[1] - py) < q[3] + ey)) continue;
+    kutular.push([px, py, ex, ey]);
+    g.setTransform(dpr, 0, 0, dpr, dpr * px, dpr * py); g.rotate(rad);
+    g.strokeStyle = gun ? "#ffffff" : "#1b2026"; g.strokeText(t, 0, 0);
+    g.fillStyle = gun ? "#000000" : "#ffffff"; g.fillText(t, 0, 0);
+  }
+  cz.yazilan = kutular.length;
+}
 function czYakinlas(f, x, y) {
-  const s2 = Math.min(Math.max(cz.s * f, 0.02), 20);
-  f = s2 / cz.s; cz.tx = x - (x - cz.tx) * f; cz.ty = y - (y - cz.ty) * f; cz.s = s2;
+  const s2 = Math.min(Math.max(cz.s * f, 0.002), 20);
+  f = s2 / cz.s; cz.tx = x - (x - cz.tx) * f; cz.ty = y - (y - cz.ty) * f; cz.s = s2; ciz_iste = true;
 }
-function czUygula() {
-  const im = $("cizim-img");
-  im.style.transform = "translate(" + cz.tx + "px," + cz.ty + "px) scale(" + cz.s + ")";
-  ciz_iste = true;
-}
-function czSigdir() {
+function czSigdir(enAz) {
   if (!cz.c) return;
   const [W, H] = cz.c.boyut, w = tuval.clientWidth, h = tuval.clientHeight;
-  cz.s = Math.min(w / W, h / H); cz.tx = (w - W * cz.s) / 2; cz.ty = (h - H * cz.s) / 2;
-  czUygula();
+  cz.s = Math.max(Math.min(w / W, h / H), enAz || 0); cz.tx = (w - W * cz.s) / 2; cz.ty = (h - H * cz.s) / 2; ciz_iste = true;
+}
+function czSec(px, py) {              // dokunulan yere en yakin parcanin adi
+  const rc = tuval.getBoundingClientRect(), x = px - rc.left, y = py - rc.top, kart = $("kart");
+  let en = 40, bul = null;
+  for (const e of svgCoz(cz.c).etiket) { const d = Math.hypot(e[0] * cz.s + cz.tx - x, e[1] * cz.s + cz.ty - y); if (d < en) { en = d; bul = e; } }
+  kart.hidden = !bul; if (!bul) return;
+  const b = document.createElement("div"); b.className = "baslik"; b.textContent = bul[4];
+  kart.replaceChildren(b);
+}
+function czUc(x, y) {                 // 22 px icindeki en yakin cizgi ucu (olcme)
+  const uc = svgCoz(cz.c).uc; let en = 22 / cz.s, sonuc = [x, y];
+  for (let i = 0; i < uc.length; i += 2) { const d = Math.hypot(uc[i] - x, uc[i + 1] - y); if (d < en) { en = d; sonuc = [uc[i], uc[i + 1]]; } }
+  return sonuc;
 }
 function cizimGoster() {
-  const im = $("cizim-img"), ad = $("cizim-ad");
-  const hepsi = M.cizimler || [];
-  if (!cz.acik || !hepsi.length) {
-    im.hidden = true; ad.hidden = true; tuval.style.visibility = "";
-    return;
-  }
-  // dokum secili degilse ilk dokum; kat secili degilse o dokumun en alt kati
-  let dn = gor.dokum >= 0 ? gor.dokum : hepsi[0].dokum;
-  if (gor.dokum < 0) { gor.dokum = dn; $("dokum").value = String(dn); ozetYaz(); }
-  const bu = hepsi.filter((c) => c.dokum === dn).sort((a, b) => a.kat - b.kat);
+  const k = $("cizim"), ad = $("cizim-ad"), hepsi = M.cizimler || [];
+  $("sahne").dataset.kip = cz.acik ? "2d" : "3d";
+  if (!cz.acik || !hepsi.length) { k.hidden = ad.hidden = true; ciz_iste = true; return; }
+  // butun plan cizimi yoksa (eski dosya) ilk dokum
+  if (!hepsi.some((c) => c.dokum === gor.dokum)) { gor.dokum = hepsi[0].dokum; $("dokum").value = String(gor.dokum); ozetYaz(); }
+  const bu = hepsi.filter((c) => c.dokum === gor.dokum).sort((a, b) => a.kat - b.kat);
   const c = bu.find((q) => q.kat === gor.kat) || bu[0];
-  olc.a = olc.b = null; olcumYaz();
-  if (!c) { im.hidden = true; ad.hidden = true; tuval.style.visibility = "hidden"; durum("Bu dökümün 2D çizimi yok."); return; }
-  durum("");
-  gor.kat = c.kat;          // kat dugmeleri gosterilen cizimi isaretlesin
-  for (const b of $("katlar").children) b.setAttribute("aria-pressed", Number(b.dataset.kat) === c.kat ? "true" : "false");
-  if (cz.c !== c) {
-    if (cz.url) URL.revokeObjectURL(cz.url);
-    cz.url = URL.createObjectURL(new Blob([c.svg], { type: "image/svg+xml" }));
-    cz.c = c; im.src = cz.url; im.width = c.boyut[0]; im.height = c.boyut[1];
-    czSigdir();
-  }
-  tuval.style.visibility = "hidden"; im.hidden = false;
-  ad.hidden = false;
-  ad.textContent = (M.meta.dokumler[c.dokum] || {}).ad + " · " + c.kat + ". kat";
+  olc.a = olc.b = null; olcumYaz(); $("kart").hidden = true;
+  gor.kat = c.kat; katIsaretle();
+  const ayniDokum = cz.c && cz.c.dokum === c.dokum;
+  k.hidden = ad.hidden = false;
+  if (cz.c !== c) { cz.c = c; if (!ayniDokum) czSigdir(c.dokum < 0 ? 0 : CIZIM_ACILIS * Math.abs(c.donusum[0])); }
+  ad.textContent = (c.dokum < 0 ? "Tüm dökümler" : (M.meta.dokumler[c.dokum] || {}).ad) + " · " + c.kat + ". kat";
   ciz_iste = true;
+}
+function katIsaretle() {
+  for (const b of $("katlar").children) b.setAttribute("aria-pressed", Number(b.dataset.kat) === gor.kat ? "true" : "false");
 }
 
 // ---- panel ----
@@ -755,7 +910,7 @@ function paneliKur() {
     b.setAttribute("aria-pressed", gor.kat === n ? "true" : "false");
     b.addEventListener("click", () => {
       gor.kat = n;
-      for (const c of kk.children) c.setAttribute("aria-pressed", Number(c.dataset.kat) === n ? "true" : "false");
+      katIsaretle();
       secimYap(null); olc.a = olc.b = null; olcumYaz();
       if (cz.acik) cizimGoster(); else sigdir();
     });
@@ -782,6 +937,7 @@ $("dokum").addEventListener("change", (e) => {
 $("plan").addEventListener("click", (e) => {
   if (M && (M.cizimler || []).length) {          // masaustu 1. / 2. kat cizimleri
     cz.acik = !cz.acik;
+    if (cz.acik) cz.kat3d = gor.kat; else { gor.kat = cz.kat3d; katIsaretle(); }
     e.currentTarget.setAttribute("aria-pressed", String(cz.acik));
     secimYap(null); cizimGoster();
     if (!cz.acik) { olc.a = olc.b = null; olcumYaz(); sigdir(); }
@@ -805,6 +961,15 @@ $("katman-ac").addEventListener("click", (e) => {
   e.currentTarget.setAttribute("aria-expanded", String(!k.hidden));
   e.currentTarget.textContent = k.hidden ? "Katmanlar ▾" : "Katmanlar ▴";
 });
+function temaUygula(t) {
+  gor.tema = t; document.documentElement.dataset.tema = t;
+  $("tema").textContent = t === "gece" ? "Güneş" : "Gece"; ciz_iste = true;
+}
+$("tema").addEventListener("click", () => {
+  temaUygula(gor.tema === "gece" ? "gunes" : "gece");
+  try { localStorage.setItem("tema", gor.tema); } catch (_) { /* kayit yoksa gunes */ }
+});
+{ let t = null; try { t = localStorage.getItem("tema"); } catch (_) { /* yok */ } temaUygula(t === "gece" ? "gece" : "gunes"); }
 $("kenar").addEventListener("click", (e) => { gor.kenar = !gor.kenar; e.currentTarget.setAttribute("aria-pressed", String(gor.kenar)); ciz_iste = true; });
 new ResizeObserver(() => { ciz_iste = true; }).observe(tuval);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { ciz_iste = true; });
@@ -820,9 +985,9 @@ async function ac(buf, kaynak) {
     gor.dokum = -1; gor.kat = 0; gor.katman = new Set(m.meta.katmanlar);
     $("proje").textContent = m.meta.proje || "KalipPro 3D";
     const yuz = m.N.toLocaleString("tr-TR");
-    $("alt").textContent = [kaynak, m.meta.dokumler.length + " döküm", m.meta.parcalar.length.toLocaleString("tr-TR") + " pano", m.meta.tarih].filter(Boolean).join(" · ");
+    $("alt").textContent = [kaynak === "Örnek model" ? kaynak : "", m.meta.dokumler.length + " döküm", m.meta.parcalar.length.toLocaleString("tr-TR") + " pano", m.meta.tarih].filter(Boolean).join(" · ");
     olc.a = olc.b = null; olcumYaz();
-    cz.c = null; if (cz.acik) setTimeout(cizimGoster, 0);
+    cz.c = null; cz.acik = false; $("plan").setAttribute("aria-pressed", "false"); cizimGoster();
     paneliKur(); ozetYaz(); sigdir(); durum("");
     tuval.title = yuz + " yüz";
   } catch (err) {
@@ -877,3 +1042,5 @@ if (!gl) {
   }
 }
 </script>
+
+</body></html>

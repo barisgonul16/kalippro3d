@@ -7,9 +7,13 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Color(0xFFFFFFFF),
+      statusBarIconBrightness: Brightness.dark));
   runApp(const KalipApp());
 }
 
@@ -45,9 +49,12 @@ class _GoruntuleyiciState extends State<Goruntuleyici> {
     super.initState();
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFF1B2026))
+      ..setBackgroundColor(const Color(0xFFFFFFFF))
       ..addJavaScriptChannel('KalipApp', onMessageReceived: _mesaj)
       ..loadFlutterAsset('assets/index.html');
+    // telefonun buyuk yazi ayari dugmeleri tasirip kesmesin
+    final p = _web.platform;
+    if (p is AndroidWebViewController) p.setTextZoom(100);
     _kanal.setMethodCallHandler((call) async {
       if (call.method == 'yeni' && call.arguments is Map) {
         await _gonder(call.arguments as Map);
@@ -93,7 +100,7 @@ class _GoruntuleyiciState extends State<Goruntuleyici> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1B2026),
+      backgroundColor: const Color(0xFFFFFFFF),
       body: SafeArea(child: WebViewWidget(controller: _web)),
     );
   }
