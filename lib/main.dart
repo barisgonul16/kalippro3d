@@ -64,7 +64,16 @@ class _GoruntuleyiciState extends State<Goruntuleyici> {
   }
 
   Future<void> _mesaj(JavaScriptMessage m) async {
-    if (m.message == 'hazir') {
+    if (m.message.startsWith('kayit:')) {
+      debugPrint('KalipPro3D ${m.message}');
+    } else if (m.message.startsWith('tema:')) {
+      // yalniz durum cubugu: setState WebView'i yeniden kurunca 3D (WebGL)
+      // cizimi kayboluyordu (2026-12-02)
+      final gece = m.message == 'tema:gece';
+      SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
+          statusBarColor: Color(gece ? 0xFF1B2026 : 0xFFFFFFFF),
+          statusBarIconBrightness: gece ? Brightness.light : Brightness.dark));
+    } else if (m.message == 'hazir') {
       _sayfaHazir = true;
       final b = _bekleyen ?? await _kanal.invokeMethod<Map>('bekleyen');
       _bekleyen = null;

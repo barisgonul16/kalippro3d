@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"></head><body>
 <title>KalipPro 3D Görüntüleyici</title>
 <style>
-/* Tam ekran 3D tuval; ustte ince proje seridi, altta dokum + katman paneli,
-   dokununca parca karti. Renkler masaustu 3D'nin turuncu pano / gri beton
+/* Tam ekran cizim; altta tek serit (dokum/kat, 2D, Olc, Sigdir), gerisi alttan
+   acilan menude; cift dokununca serit gizlenir (kullanici 2026-12-01, A + gizleme). Renkler masaustu 3D'nin turuncu pano / gri beton
    dunyasindan. */
 :root {                      /* gunes: santiyede okunur, yuksek kontrast */
   --zemin: #ffffff; --panel: #ffffff; --cizgi: #5b6570; --yazi: #000000;
@@ -25,35 +25,35 @@ body {
   font-size: 16px; overflow: hidden; touch-action: none; -webkit-text-size-adjust: 100%;
 }
 .uygulama { position: relative; height: 100%; display: flex; flex-direction: column; }
-.serit {
-  display: flex; align-items: center; gap: 10px;
-  padding-block: 5px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  background: var(--panel); border-bottom: 1px solid var(--cizgi);
+.serit, .menu {
+  position: absolute; left: 0; right: 0; background: var(--panel); border-top: 2px solid var(--cizgi);
+  padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px));
 }
-.serit .ad { flex: 1 1 0; min-width: 0; }
-.serit h1 {
-  margin: 0; font-family: var(--font-etiket); font-weight: 700; font-size: 15px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.serit { bottom: 0; display: flex; gap: 6px; padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+.serit .dugme { min-width: 0; padding: 4px 11px; }
+#menu-ac { flex: 1 1 0; justify-content: space-between; overflow: hidden; }
+#menu-ac span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu {
+  bottom: calc(52px + env(safe-area-inset-bottom, 0px)); max-height: 70%; overflow-y: auto; touch-action: pan-y;
+  padding-block: 10px; display: grid; gap: 10px;
 }
-.serit .alt { color: var(--soluk); font-size: 12.5px; font-variant-numeric: tabular-nums;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu h1 { margin: 0; font: 700 16px var(--font-etiket); overflow-wrap: anywhere; }
+.menu .alt { color: var(--soluk); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.tutamac {
+  position: absolute; left: 50%; bottom: env(safe-area-inset-bottom, 0px); transform: translateX(-50%);
+  width: 96px; height: 30px; border: 0; background: none; padding: 0; cursor: pointer;
+}
+.tutamac::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 8px; height: 5px; border-radius: 3px; background: var(--cizgi); }
 .dugme {
   font: 700 15px var(--font-etiket); letter-spacing: .01em;
   border: 2px solid var(--cizgi); background: var(--panel); color: var(--yazi);
-  border-radius: 8px; padding: 6px 10px; cursor: pointer; min-height: 42px; min-width: 64px; justify-content: center;
+  box-sizing: border-box; border-radius: 8px; padding: 6px 10px; cursor: pointer; min-height: 42px; min-width: 64px; justify-content: center;
   flex: none; display: inline-flex; align-items: center; gap: 6px;
 }
 .dugme.ana { background: var(--vurgu); color: var(--vurgu-yazi); border-color: var(--vurgu); }
 .dugme:focus-visible, .cip:focus-visible, select:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
 .sahne { position: relative; flex: 1 1 auto; min-height: 0; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.yuzen {
-  position: absolute; right: max(8px, env(safe-area-inset-right, 0px)); top: 8px;
-  display: flex; flex-direction: column; gap: 6px;
-}
-.yuzen .dugme { box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
 .durum {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   text-align: center; padding: 24px; color: var(--soluk); pointer-events: none;
@@ -71,14 +71,6 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 .kart dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13.5px; }
 .kart dt { color: var(--soluk); }
 .kart dd { margin: 0; font-variant-numeric: tabular-nums; }
-.panel {
-  background: var(--panel); border-top: 1px solid var(--cizgi);
-  padding-top: 6px;
-  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 6px;
-}
 .satir { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
 .satir .etiket { min-width: 3.2em; }
 .cip.kat[aria-pressed="true"] { background: var(--vurgu); color: var(--vurgu-yazi); border-color: var(--vurgu); }
@@ -102,7 +94,6 @@ select {
 .ozet .soluk { color: var(--soluk); font-size: 14px; margin-right: 4px; }
 #kat-satir { flex: none; max-width: 100%; }
 #katlar { gap: 4px; }
-.katman-ac { flex: none; margin-left: auto; }
 .ozet .kutu {
   flex: 1 1 0; min-width: 0; border: 1px solid var(--cizgi); border-radius: 8px; padding: 6px 10px;
   display: grid; gap: 0;
@@ -111,16 +102,9 @@ select {
 .ozet .deger small { font-size: 14px; font-weight: 600; color: var(--soluk); margin-left: 2px; }
 .dugme[aria-pressed="true"].secmeli { background: var(--yazi); color: var(--panel); border-color: var(--yazi); }
 #cizim { pointer-events: none; }
-#sahne[data-kip="2d"] #kenar { display: none; }
-#sahne[data-kip="2d"] .kart { top: 52px; }
-.cizim-ad {
-  position: absolute; left: max(8px, env(safe-area-inset-left, 0px)); top: 8px;
-  background: var(--panel); border: 1px solid var(--cizgi); border-radius: 8px;
-  padding: 4px 10px; font: 700 15px var(--font-etiket); pointer-events: none;
-}
 #ust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .olcum {
-  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%);
   background: var(--panel); border: 1px solid var(--cizgi); border-radius: 8px;
   padding: 8px 12px; box-shadow: 0 2px 10px rgb(0 0 0 / .15); text-align: center;
   font-variant-numeric: tabular-nums; max-width: calc(100% - 24px);
@@ -132,46 +116,41 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
 </style>
 
 <div class="uygulama">
-  <header class="serit">
-    <div class="ad">
-      <h1 id="proje">KalipPro 3D</h1>
-      <div class="alt" id="alt">Model yükleniyor…</div>
-    </div>
-    <label class="dugme ana" for="dosya" id="dosya-dugme">Dosya Aç</label>
-    <input type="file" id="dosya">
-  </header>
-
   <div class="sahne" id="sahne">
     <canvas id="tuval" aria-label="3D kalıp modeli"></canvas>
     <canvas id="cizim" aria-label="2D kat planı" hidden></canvas>
     <canvas id="ust" aria-hidden="true"></canvas>
-    <div class="cizim-ad" id="cizim-ad" hidden></div>
     <div class="durum" id="durum">Model yükleniyor…</div>
     <div class="kart" id="kart" hidden></div>
-    <div class="yuzen">
-      <button class="dugme" id="sigdir" type="button">Sığdır</button>
-      <button class="dugme secmeli" id="plan" type="button" aria-pressed="false">2D</button>
-      <button class="dugme secmeli" id="olc" type="button" aria-pressed="false">Ölç</button>
-      <button class="dugme secmeli" id="kenar" type="button" aria-pressed="true">Çizgi</button>
-      <button class="dugme" id="tema" type="button">Gece</button>
-    </div>
     <div class="olcum" id="olcum" hidden></div>
   </div>
 
-  <section class="panel">
+  <section class="menu" id="menu" hidden>
+    <div><h1 id="proje">KalipPro 3D</h1><div class="alt" id="alt"></div></div>
     <div class="satir">
       <select id="dokum" aria-label="Döküm"></select>
       <div class="cipler" id="kat-satir" hidden><div class="cipler" id="katlar" role="group" aria-label="Kat"></div></div>
     </div>
-    <div class="satir">
-      <div class="ozet" id="ozet" hidden>
-        <span class="deger" id="ozet-m2"></span><span class="soluk">kalıp</span>
-        <span class="deger" id="ozet-m3"></span><span class="soluk">beton</span>
-      </div>
-      <button class="cip katman-ac" id="katman-ac" type="button" aria-expanded="false" aria-controls="katmanlar">Katmanlar ▾</button>
+    <div class="ozet" id="ozet" hidden>
+      <span class="deger" id="ozet-m2"></span><span class="soluk">kalıp</span>
+      <span class="deger" id="ozet-m3"></span><span class="soluk">beton</span>
     </div>
-    <div class="cipler" id="katmanlar" aria-label="Katmanlar" hidden></div>
+    <div class="cipler" id="katmanlar" aria-label="Katmanlar"></div>
+    <div class="satir">
+      <label class="dugme ana" for="dosya" id="dosya-dugme">Dosya Aç</label>
+      <input type="file" id="dosya">
+      <button class="dugme secmeli" id="kenar" type="button" aria-pressed="true">Çizgi</button>
+      <button class="dugme" id="tema" type="button">Gece</button>
+    </div>
+    <div class="alt">Çift dokununca alttaki şerit gizlenir, boş yere dokununca geri gelir.</div>
   </section>
+  <nav class="serit" id="serit">
+    <button class="dugme ana" id="menu-ac" type="button" aria-expanded="false" aria-controls="menu"><span id="serit-ad">Menü</span><b id="menu-ok">▴</b></button>
+    <button class="dugme secmeli" id="plan" type="button" aria-pressed="false">2D</button>
+    <button class="dugme secmeli" id="olc" type="button" aria-pressed="false">Ölç</button>
+    <button class="dugme" id="sigdir" type="button">Sığdır</button>
+  </nav>
+  <button class="tutamac" id="tutamac" type="button" aria-label="Şeridi göster" hidden></button>
 </div>
 
 <script>
@@ -200,6 +179,21 @@ let cz = { acik: false, c: null, s: 1, tx: 0, ty: 0, kat3d: 0 };
 let secili = null;       // parca no
 let ciz_iste = true;
 
+// ---- alt serit: menu ac / kapa, gizle / goster ----
+function menuAc(acik) {
+  $("menu").hidden = !acik; $("menu-ac").setAttribute("aria-expanded", String(acik));
+  $("menu-ok").textContent = acik ? "▾" : "▴";
+}
+function seritGoster(g) {
+  $("serit").hidden = !g; $("tutamac").hidden = g;
+  $("olcum").style.bottom = g ? "" : "34px";
+  if (!g) menuAc(false);
+}
+function seritYaz() {
+  if (!M) return;
+  const d = gor.dokum >= 0 ? (M.meta.dokumler[gor.dokum] || {}).ad : "Tüm dökümler";
+  $("serit-ad").textContent = d + (gor.kat > 0 ? " · " + gor.kat + ". kat" : "");
+}
 function durum(metin) { const d = $("durum"); d.textContent = metin || ""; d.hidden = !metin; }
 
 // ---- dosya okuma ----
@@ -375,8 +369,14 @@ function sigdir() {
   }
   if (!var_) { lo = M.olcek.map((s) => -s / 2); hi = M.olcek.map((s) => s / 2); }
   kam.hedef = [0, 1, 2].map((i) => (lo[i] + hi[i]) / 2);
-  const cap = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
-  kam.uzak = Math.max(cap / Math.sin(kam.fov / 2) * 1.05, 1000);
+  // kutunun 8 kosesi ekrana sigsin (dik ekranda yanlar kesilmesin; alt serit payi)
+  const { f, r, u } = eksenler(), t = Math.tan(kam.fov / 2), en = Math.max(0.3, tuval.clientWidth / Math.max(1, tuval.clientHeight));
+  let uz = 1000;
+  for (let k = 0; k < 8; k++) {
+    const v = [0, 1, 2].map((x) => ((k >> x) & 1 ? 1 : -1) * (hi[x] - lo[x]) / 2);
+    uz = Math.max(uz, Math.abs(nokta(v, r)) / (t * en) - nokta(v, f), Math.abs(nokta(v, u)) / (t * 0.84) - nokta(v, f));
+  }
+  kam.uzak = uz * 1.04;
   ciz_iste = true;
 }
 
@@ -698,6 +698,7 @@ tuval.addEventListener("pointerdown", (e) => {
   try { tuval.setPointerCapture(e.pointerId); } catch (_) { /* yapay olay */ }
   isaret.set(e.pointerId, { x: e.clientX, y: e.clientY, tus: e.button, shift: e.shiftKey });
   tikla = isaret.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+  if (!$("menu").hidden && M) { menuAc(false); tikla = null; }
   yeniden();
 });
 tuval.addEventListener("pointermove", (e) => {
@@ -725,9 +726,19 @@ tuval.addEventListener("pointermove", (e) => {
   }
   ciz_iste = true;
 });
+let sonDokunus = null;
+function dokun(x, y) {                // tek dokunus secer; cift dokunus seridi gizler / gosterir
+  const t = performance.now(), gizli = $("serit").hidden;
+  if (!olc.acik && sonDokunus && t - sonDokunus.t < 320 && Math.hypot(x - sonDokunus.x, y - sonDokunus.y) < 40) {
+    sonDokunus = null; seritGoster(gizli); return;
+  }
+  sonDokunus = { x, y, t };
+  sec(x, y);
+  if (gizli && !olc.acik && $("kart").hidden) { seritGoster(true); sonDokunus = null; }
+}
 function birak(e) {
   if (!isaret.has(e.pointerId)) return;
-  if (tikla && isaret.size === 1 && performance.now() - tikla.t < 600 && e.type === "pointerup") sec(e.clientX, e.clientY);
+  if (tikla && isaret.size === 1 && performance.now() - tikla.t < 600 && e.type === "pointerup") dokun(e.clientX, e.clientY);
   isaret.delete(e.pointerId); tikla = null; yeniden();
 }
 for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) tuval.addEventListener(t, birak);
@@ -843,7 +854,7 @@ function czYakinlas(f, x, y) {
   f = s2 / cz.s; cz.tx = x - (x - cz.tx) * f; cz.ty = y - (y - cz.ty) * f; cz.s = s2; ciz_iste = true;
 }
 function czSigdir(enAz) {
-  if (!cz.c) return;
+  if (!cz.c || tuval.clientWidth < 20) return;
   const [W, H] = cz.c.boyut, w = tuval.clientWidth, h = tuval.clientHeight;
   cz.s = Math.max(Math.min(w / W, h / H), enAz || 0); cz.tx = (w - W * cz.s) / 2; cz.ty = (h - H * cz.s) / 2; ciz_iste = true;
 }
@@ -861,9 +872,9 @@ function czUc(x, y) {                 // 22 px icindeki en yakin cizgi ucu (olcm
   return sonuc;
 }
 function cizimGoster() {
-  const k = $("cizim"), ad = $("cizim-ad"), hepsi = M.cizimler || [];
+  const k = $("cizim"), hepsi = M.cizimler || [];
   $("sahne").dataset.kip = cz.acik ? "2d" : "3d";
-  if (!cz.acik || !hepsi.length) { k.hidden = ad.hidden = true; ciz_iste = true; return; }
+  if (!cz.acik || !hepsi.length) { k.hidden = true; ciz_iste = true; return; }
   // butun plan cizimi yoksa (eski dosya) ilk dokum
   if (!hepsi.some((c) => c.dokum === gor.dokum)) { gor.dokum = hepsi[0].dokum; $("dokum").value = String(gor.dokum); ozetYaz(); }
   const bu = hepsi.filter((c) => c.dokum === gor.dokum).sort((a, b) => a.kat - b.kat);
@@ -871,17 +882,18 @@ function cizimGoster() {
   olc.a = olc.b = null; olcumYaz(); $("kart").hidden = true;
   gor.kat = c.kat; katIsaretle();
   const ayniDokum = cz.c && cz.c.dokum === c.dokum;
-  k.hidden = ad.hidden = false;
+  k.hidden = false;
   if (cz.c !== c) { cz.c = c; if (!ayniDokum) czSigdir(c.dokum < 0 ? 0 : CIZIM_ACILIS * Math.abs(c.donusum[0])); }
-  ad.textContent = (c.dokum < 0 ? "Tüm dökümler" : (M.meta.dokumler[c.dokum] || {}).ad) + " · " + c.kat + ". kat";
   ciz_iste = true;
 }
 function katIsaretle() {
+  seritYaz();
   for (const b of $("katlar").children) b.setAttribute("aria-pressed", Number(b.dataset.kat) === gor.kat ? "true" : "false");
 }
 
 // ---- panel ----
 function ozetYaz() {
+  seritYaz();
   const ds = gor.dokum >= 0 ? [M.meta.dokumler[gor.dokum]] : M.meta.dokumler;
   const var_ = ds.some((d) => d && d.m3 !== undefined);
   $("ozet").hidden = !var_;
@@ -956,22 +968,28 @@ $("olc").addEventListener("click", (e) => {
   olcumYaz(); ciz_iste = true;
 });
 $("sigdir").addEventListener("click", () => { if (cz.acik) czSigdir(); else sigdir(); });
-$("katman-ac").addEventListener("click", (e) => {
-  const k = $("katmanlar"); k.hidden = !k.hidden;
-  e.currentTarget.setAttribute("aria-expanded", String(!k.hidden));
-  e.currentTarget.textContent = k.hidden ? "Katmanlar ▾" : "Katmanlar ▴";
-});
+$("menu-ac").addEventListener("click", () => menuAc($("menu").hidden));
+$("tutamac").addEventListener("click", () => seritGoster(true));
 function temaUygula(t) {
   gor.tema = t; document.documentElement.dataset.tema = t;
   $("tema").textContent = t === "gece" ? "Güneş" : "Gece"; ciz_iste = true;
 }
 $("tema").addEventListener("click", () => {
   temaUygula(gor.tema === "gece" ? "gunes" : "gece");
+  if (window.KalipApp) window.KalipApp.postMessage("tema:" + gor.tema);
   try { localStorage.setItem("tema", gor.tema); } catch (_) { /* kayit yoksa gunes */ }
 });
 { let t = null; try { t = localStorage.getItem("tema"); } catch (_) { /* yok */ } temaUygula(t === "gece" ? "gece" : "gunes"); }
 $("kenar").addEventListener("click", (e) => { gor.kenar = !gor.kenar; e.currentTarget.setAttribute("aria-pressed", String(gor.kenar)); ciz_iste = true; });
-new ResizeObserver(() => { ciz_iste = true; }).observe(tuval);
+// uygulamada sayfa acilirken cizim alani bir an 0 genislikte: ilk gercek
+// boyutta yeniden sigdir (2026-12-02)
+let boyutVar = false;
+new ResizeObserver(() => {
+  ciz_iste = true;
+  const var_ = tuval.clientWidth > 20 && tuval.clientHeight > 20;
+  if (var_ && !boyutVar && M) { if (cz.acik) czSigdir(); else sigdir(); }
+  boyutVar = var_;
+}).observe(tuval);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { ciz_iste = true; });
 new MutationObserver(() => { ciz_iste = true; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
@@ -988,10 +1006,11 @@ async function ac(buf, kaynak) {
     $("alt").textContent = [kaynak === "Örnek model" ? kaynak : "", m.meta.dokumler.length + " döküm", m.meta.parcalar.length.toLocaleString("tr-TR") + " pano", m.meta.tarih].filter(Boolean).join(" · ");
     olc.a = olc.b = null; olcumYaz();
     cz.c = null; cz.acik = false; $("plan").setAttribute("aria-pressed", "false"); cizimGoster();
-    paneliKur(); ozetYaz(); sigdir(); durum("");
+    paneliKur(); ozetYaz(); sigdir();
+ durum(""); menuAc(false); seritGoster(true);
     tuval.title = yuz + " yüz";
   } catch (err) {
-    durum((err && err.message) || "Dosya açılamadı.");
+    durum((err && err.message) || "Dosya açılamadı."); seritGoster(true); menuAc(true);
   }
   ciz_iste = true;
 }
@@ -1008,9 +1027,12 @@ $("sahne").addEventListener("drop", async (e) => {
 // ---- Android uygulamasi koprusu (KalipPro 3D): uygulama dosyayi base64
 // parcalar halinde verir; sayfadaki Dosya Ac uygulamanin dosya seciciyi acar
 const uygulama = window.KalipApp && typeof window.KalipApp.postMessage === "function";
+// uygulamada sayfa hatalari telefonun kaydina (adb logcat, "flutter") yazilir
+const kayit = (m) => { if (uygulama) window.KalipApp.postMessage("kayit:" + m); };
+window.addEventListener("error", (e) => kayit(e.message + " @" + e.lineno));
 let gelen = null;
 window.kpDosya = {
-  bas(ad) { gelen = { ad, parca: [] }; durum("Model açılıyor…"); },
+  bas(ad) { gelen = { ad, parca: [] }; menuAc(false); durum("Model açılıyor…"); },
   parca(b64) { if (gelen) gelen.parca.push(b64); },
   bitti() {
     if (!gelen) return;
@@ -1031,7 +1053,7 @@ if (!gl) {
 } else {
   glHazirla(); requestAnimationFrame(dongu);
   if (uygulama) {
-    durum("Telefonunuzdaki .kalip3d dosyasına dokunun ya da Dosya Aç ile seçin.");
+    durum("Telefonunuzdaki .kalip3d dosyasına dokunun ya da alttaki menüden Dosya Aç'ı seçin.");
     window.KalipApp.postMessage("hazir");
   } else {
     // ornek model sayfanin yaninda base64 metin (yayin ikili dosya sunmuyor)
