@@ -39,7 +39,7 @@ body {
 .kat-seg button[aria-pressed="true"] { background: var(--vurgu); color: var(--vurgu-yazi); }
 #buyutec {
   position: absolute; top: 8px; right: 8px; left: auto; bottom: auto; width: 156px; height: 156px;
-  border: 3px solid var(--yazi); border-radius: 12px; background: var(--zemin); pointer-events: none;
+  border: 3px solid var(--yazi); border-radius: 4px; background: transparent; pointer-events: none; box-sizing: border-box;
   box-shadow: 0 2px 10px rgb(0 0 0 / .3);
 }
 #buyutec.solda { right: auto; left: 8px; }
@@ -135,7 +135,7 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
     <div class="durum" id="durum">Model yükleniyor…</div>
     <div class="kart" id="kart" hidden></div>
     <div class="olcum" id="olcum" hidden></div>
-    <canvas id="buyutec" aria-hidden="true" hidden></canvas>
+    <div id="buyutec" aria-hidden="true" hidden></div>
   </div>
 
   <section class="menu" id="menu" hidden>
@@ -445,9 +445,31 @@ function ciz() {
   if (!M) return;
   gl.useProgram(prog); gl.bindVertexArray(vao);
   sonMVP = mvp(w, h);
-  gl.uniformMatrix4fv(loc.mvp, false, sonMVP);
-  gl.uniform3fv(loc.olcek, M.olcek);
+  gecis(sonMVP);
+  // buyutec (olcerken uzun basis): ekran goruntusu kopyalanmaz - Android'de
+  // WebGL tuvalini kopyalamak donup dokunuslari kilitliyordu (2026-12-02);
+  // sahne buyutec karesine 3 kat yakin bir kez daha cizilir
+  if (bt && !cz.acik) {
+    const f = $("buyutec"), rc = tuval.getBoundingClientRect(), fr = f.getBoundingClientRect();
+    const cw = tuval.clientWidth, ch = tuval.clientHeight, ic = fr.width - 6;
+    const lx = Math.round((fr.left - rc.left + 3) * dpr), ly = Math.round((ch - (fr.top - rc.top + 3) - ic) * dpr), L = Math.round(ic * dpr);
+    const nx = ((bt.x - rc.left) / cw) * 2 - 1, ny = 1 - ((bt.y - rc.top) / ch) * 2;
+    const sx = 3 * cw / ic, sy = 3 * ch / ic, m = sonMVP, b = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      b[c * 4] = sx * (m[c * 4] - nx * m[c * 4 + 3]); b[c * 4 + 1] = sy * (m[c * 4 + 1] - ny * m[c * 4 + 3]);
+      b[c * 4 + 2] = m[c * 4 + 2]; b[c * 4 + 3] = m[c * 4 + 3];
+    }
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(lx, ly, L, L); gl.viewport(lx, ly, L, L);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gecis(b);
+    gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h);
+  }
+  gl.bindVertexArray(null);
+}
+function gecis(matris) {
   const gun = gor.tema !== "gece";
+  gl.uniformMatrix4fv(loc.mvp, false, matris);
+  gl.uniform3fv(loc.olcek, M.olcek);
   gl.uniform1f(loc.gun, gun ? 1 : 0);
   gl.uniform1f(loc.tekMi, 0);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.depthMask(true);
@@ -473,7 +495,7 @@ function ciz() {
   gl.uniform1f(loc.tekMi, gun ? 1 : 0); gl.uniform4f(loc.tek, 0.42, 0.56, 0.74, 0.45); gl.depthMask(false);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibYuz);
   for (const g of gorunenGruplar(true)) if (g.katman === "Beton") gl.drawElements(gl.TRIANGLES, g.say * 6, gl.UNSIGNED_INT, g.bas * 24);
-  gl.depthMask(true); gl.bindVertexArray(null);
+  gl.depthMask(true);
 }
 let sonMVP = null;
 function ekrana(p) {           // merkezli dunya noktasi -> css piksel (ya da null)
@@ -490,6 +512,7 @@ function ustCiz() {
   const w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  if (bt) buyutecUst(g);
   if (!olc.acik || !olc.a) return;
   const A = ekrana(olc.a), B = olc.b ? ekrana(olc.b) : null;
   if (A && B) {
@@ -506,32 +529,30 @@ function ustCiz() {
 // ---- buyutec: olcerken uzun basinca parmagin altindaki yer 3 kat buyuk, sagda ----
 let bt = null, btZaman = null;
 function buyutecCiz() {
-  const k = $("buyutec"), rc = tuval.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const k = $("buyutec"), rc = tuval.getBoundingClientRect();
   // parmak sag ustteyse buyutec sola gecer (parmagin altinda kalmasin)
   k.classList.toggle("solda", bt.x - rc.left > rc.width - 200 && bt.y - rc.top < 200);
-  const W = k.clientWidth, x = bt.x - rc.left, y = bt.y - rc.top, Y = 3, yari = W / 2 / Y;
-  if (k.width !== Math.round(W * dpr)) { k.width = k.height = Math.round(W * dpr); }
-  const g = k.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  // goruntu buyutec acilirken bir kez kopyalanir: her harekette 3D'yi
-  // yeniden cizip kopyalamak telefonu kilitliyordu (2026-12-02)
-  if (!bt.foto) {
-    const kay = cz.acik ? $("cizim") : tuval, f = document.createElement("canvas");
-    if (!cz.acik) ciz();              // WebGL: ayni gorevde ciz + kopyala
-    f.width = kay.width; f.height = kay.height; f.getContext("2d").drawImage(kay, 0, 0);
-    bt.foto = f; bt.o = kay.width / kay.clientWidth;
+  bt.aday = aday(bt.x, bt.y);
+  ciz_iste = true;
+}
+function buyutecUst(g) {                // ust katmanda: 2D cizim kopyasi, arti isareti, yakalama isareti
+  const k = $("buyutec"), rc = tuval.getBoundingClientRect(), fr = k.getBoundingClientRect();
+  const ic = fr.width - 6, X = fr.left - rc.left + 3, Yu = fr.top - rc.top + 3, x = bt.x - rc.left, y = bt.y - rc.top, yari = ic / 6;
+  g.save(); g.beginPath(); g.rect(X, Yu, ic, ic); g.clip();
+  if (cz.acik) {                        // 2D tuvali (WebGL degil) kopyalamak ucuz
+    const c = $("cizim"), o = c.width / c.clientWidth;
+    g.drawImage(c, (x - yari) * o, (y - yari) * o, 2 * yari * o, 2 * yari * o, X, Yu, ic, ic);
   }
-  ustCiz();
-  g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--zemin").trim(); g.fillRect(0, 0, W, W);
-  for (const [c, o] of [[bt.foto, bt.o], [$("ust"), $("ust").width / $("ust").clientWidth]]) {
-    g.drawImage(c, (x - yari) * o, (y - yari) * o, 2 * yari * o, 2 * yari * o, 0, 0, W, W);
-  }
-  const a = aday(bt.x, bt.y);
-  g.lineWidth = 1.5; g.strokeStyle = "#000"; g.beginPath(); g.moveTo(W / 2 - 12, W / 2); g.lineTo(W / 2 + 12, W / 2); g.moveTo(W / 2, W / 2 - 12); g.lineTo(W / 2, W / 2 + 12); g.stroke();
+  const cx = X + ic / 2, cy = Yu + ic / 2;
+  g.lineWidth = 1.5; g.strokeStyle = gor.tema === "gece" ? "#fff" : "#000";
+  g.beginPath(); g.moveTo(cx - 12, cy); g.lineTo(cx + 12, cy); g.moveTo(cx, cy - 12); g.lineTo(cx, cy + 12); g.stroke();
+  const a = bt.aday;
   if (a && a.ekran) {
-    const ax = (a.ekran[0] - x) * Y + W / 2, ay = (a.ekran[1] - y) * Y + W / 2;
+    const ax = (a.ekran[0] - x) * 3 + cx, ay = (a.ekran[1] - y) * 3 + cy;
     g.lineWidth = 3; g.strokeStyle = a.yapisti ? "#1a7f37" : "#c2410c";
     if (a.yapisti) g.strokeRect(ax - 8, ay - 8, 16, 16); else { g.beginPath(); g.arc(ax, ay, 7, 0, Math.PI * 2); g.stroke(); }
   }
+  g.restore();
 }
 function buyutecBitir(yerlestir) {
   clearTimeout(btZaman); btZaman = null;
@@ -595,23 +616,28 @@ function isabet(px, py) {        // {dortgen, nokta} ya da null
   if (bulunan < 0) return null;
   return { dortgen: bulunan, nokta: [ox + d[0] * enYakin, oy + d[1] * enYakin, oz + d[2] * enYakin] };
 }
-function kose(h, px, py) {       // 26 px icindeki en yakin kose (her parcanin, beton dahil)
-  const rc = tuval.getBoundingClientRect(), { e, f } = eksenler();
+function kose(h, px, py) {       // 26 px icindeki en yakin pano / beton kosesi (donusler dahil)
+  // kilit, tayrot, payanda koseleri haric: hem gereksiz hem telefonda aramayi
+  // saniyelerce surduruyordu (2026-12-02); izdusum ara nesnesiz
+  const rc = tuval.getBoundingClientRect(), { e, f } = eksenler(), m = sonMVP, Q = M.Q, o = M.olcek;
+  const cw = tuval.clientWidth, ch = tuval.clientHeight, fx = px - rc.left, fy = py - rc.top;
   const mmPx = 2 * nokta(alt3(h.nokta, e), f) * Math.tan(kam.fov / 2) / rc.height, R = 26 * mmPx;
+  const [hx, hy, hz] = h.nokta;
   let en = 26, sonuc = h.nokta, yapisti = false;
   for (const g of gorunenGruplar(true)) {
-    if (h.nokta.some((v, x) => v < g.lo[x] - R || v > g.hi[x] + R)) continue;
+    if (g.katman !== "Pano" && g.katman !== "Beton") continue;
+    if (hx < g.lo[0] - R || hx > g.hi[0] + R || hy < g.lo[1] - R || hy > g.hi[1] + R || hz < g.lo[2] - R || hz > g.hi[2] + R) continue;
     for (let k = g.bas >> 6; k <= (g.bas + g.say - 1) >> 6; k++) {
-      const kb = k * 6;
-      if (h.nokta.some((v, x) => v < M.kutu[kb + x] - R || v > M.kutu[kb + 3 + x] + R)) continue;
-      for (let i = Math.max(g.bas, k * 64); i < Math.min(g.bas + g.say, (k + 1) * 64); i++) {
-        for (let c = 0; c < 4; c++) {
-          const b = i * 12 + c * 3, p = [0, 1, 2].map((x) => (M.Q[b + x] / 65535 - 0.5) * M.olcek[x]);
-          if (Math.abs(p[0] - h.nokta[0]) > R || Math.abs(p[1] - h.nokta[1]) > R || Math.abs(p[2] - h.nokta[2]) > R) continue;
-          const q = ekrana(p); if (!q) continue;
-          const dd = Math.hypot(q[0] - (px - rc.left), q[1] - (py - rc.top));
-          if (dd < en) { en = dd; sonuc = p; yapisti = true; }
-        }
+      const kb = k * 6, K = M.kutu;
+      if (hx < K[kb] - R || hx > K[kb + 3] + R || hy < K[kb + 1] - R || hy > K[kb + 4] + R || hz < K[kb + 2] - R || hz > K[kb + 5] + R) continue;
+      const son = Math.min(g.bas + g.say, (k + 1) * 64) * 12;
+      for (let b = Math.max(g.bas, k * 64) * 12; b < son; b += 3) {
+        const x = (Q[b] / 65535 - 0.5) * o[0], y = (Q[b + 1] / 65535 - 0.5) * o[1], z = (Q[b + 2] / 65535 - 0.5) * o[2];
+        if (Math.abs(x - hx) > R || Math.abs(y - hy) > R || Math.abs(z - hz) > R) continue;
+        const w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w <= 1e-6) continue;
+        const sx = ((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) / 2 * cw, sy = (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) / 2 * ch;
+        const dd = Math.hypot(sx - fx, sy - fy);
+        if (dd < en) { en = dd; sonuc = [x, y, z]; yapisti = true; }
       }
     }
   }
@@ -795,11 +821,7 @@ tuval.addEventListener("pointerdown", (e) => {
 });
 tuval.addEventListener("pointermove", (e) => {
   const p = isaret.get(e.pointerId); if (!p) return;
-  if (bt) {                           // kare basina bir kez guncelle
-    bt.x = e.clientX; bt.y = e.clientY;
-    if (!bt.bekle) { bt.bekle = true; requestAnimationFrame(() => { if (bt) { bt.bekle = false; buyutecCiz(); } }); }
-    return;
-  }
+  if (bt) { bt.x = e.clientX; bt.y = e.clientY; buyutecCiz(); return; }
   if (tikla) {                        // titreyen parmak dokunmayi bozmasin
     if (Math.hypot(e.clientX - tikla.x, e.clientY - tikla.y) <= 8) return;
     tikla = null; clearTimeout(btZaman); p.x = e.clientX; p.y = e.clientY; return;
