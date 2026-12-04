@@ -260,7 +260,11 @@ const FS = `#version 300 es
 precision mediump float;
 in vec4 vRenk; uniform vec4 uTek; uniform float uTekMi; uniform float uGun;
 out vec4 o;
-void main(){ vec4 c = vRenk; c.rgb = mix(c.rgb, pow(c.rgb, vec3(0.5)), uGun); o = mix(c, uTek, uTekMi); }`;
+void main(){ vec4 c = vRenk;
+  // acik tema: ton korunur, doygunluk artar, biraz acilir (karekok soldurup pembe-beje ceviriyordu, 2026-12-04)
+  float l = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+  vec3 canli = clamp(mix(vec3(l), c.rgb, 1.45) * 1.32, 0.0, 1.0);
+  c.rgb = mix(c.rgb, canli, uGun); o = mix(c, uTek, uTekMi); }`;
 
 let prog, loc, vao, ibYuz, ibKenar, ibSecim = null, secimSay = 0, secimKenarSay = 0, ibSecimKenar = null;
 
@@ -943,7 +947,7 @@ function czCiz() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
   g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--zemin").trim(); g.fillRect(0, 0, W, H);
   g.setTransform(dpr * cz.s, 0, 0, dpr * cz.s, dpr * cz.tx, dpr * cz.ty);
-  for (const d of v.dolgu) { g.globalAlpha = gun ? Math.min(1, d.o * 1.6) : d.o; g.fillStyle = d.renk; g.fill(d.yol, "evenodd"); }
+  for (const d of v.dolgu) { g.globalAlpha = gun ? (d.o > 0.5 ? d.o : Math.min(0.6, Math.max(d.o * 3, 0.45))) : d.o; g.fillStyle = d.renk; g.fill(d.yol, "evenodd"); }
   g.lineJoin = "miter"; g.lineCap = "butt";
   for (const c of v.cizgi) {
     g.globalAlpha = gun ? Math.max(c.o, 0.3) : c.o; g.strokeStyle = gun ? baski(c.renk) : c.renk;
