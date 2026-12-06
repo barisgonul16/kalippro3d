@@ -3,11 +3,24 @@
 // araclar/mobil3d/index.html (assets/index.html'e kopyalanir) - tarayicidaki
 // sayfanin aynisi; dosya baytlari Android'den (MainActivity) gelir.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
+import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+// Guncelleme (SantiyePro ile ayni yol): GitHub'daki version.json, APK
+// "releases/latest" icinde KalipPro3D.apk.
+const _depo = 'https://github.com/barisgonul16/kalippro3d';
+const _surumJson =
+    'https://raw.githubusercontent.com/barisgonul16/kalippro3d/main/version.json';
+const _apkAdresi = '$_depo/releases/latest/download/KalipPro3D.apk';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -78,9 +91,51 @@ class _GoruntuleyiciState extends State<Goruntuleyici> {
       final b = _bekleyen ?? await _kanal.invokeMethod<Map>('bekleyen');
       _bekleyen = null;
       if (b != null) await _gonder(b);
+      _guncellemeBak();
+    } else if (m.message.startsWith('paylas:')) {
+      await _paylas(m.message.substring(7));
+    } else if (m.message == 'guncelle') {
+      await launchUrl(Uri.parse(_apkAdresi), mode: LaunchMode.externalApplication);
     } else if (m.message == 'ac') {
       final b = await _kanal.invokeMethod<Map>('sec');
       if (b != null) await _gonder(b);
+    }
+  }
+
+  /// Ekran goruntusu (sayfa JPEG'i base64 verir) WhatsApp vb. ile paylasilir.
+  Future<void> _paylas(String b64) async {
+    try {
+      final dir = await getTemporaryDirectory();
+      final f = File('${dir.path}/kalippro_ekran.jpg');
+      await f.writeAsBytes(base64Decode(b64));
+      await SharePlus.instance.share(ShareParams(
+          files: [XFile(f.path, mimeType: 'image/jpeg')], text: 'KalipPro 3D'));
+    } catch (e) {
+      await _web.runJavaScript('kpDosya.hata(${jsonEncode('Paylaşılamadı: $e')})');
+    }
+  }
+
+  /// Yeni surum varsa sayfanin ustunde bildirim (Flutter penceresi degil:
+  /// WebView'in ustundeki Flutter katmani 3D cizimi bozabiliyordu).
+  Future<void> _guncellemeBak() async {
+    try {
+      final bilgi = await PackageInfo.fromPlatform();
+      final yanit = await http
+          .get(Uri.parse('$_surumJson?t=${DateTime.now().millisecondsSinceEpoch}'))
+          .timeout(const Duration(seconds: 8));
+      if (yanit.statusCode != 200) return;
+      final j = jsonDecode(yanit.body) as Map<String, dynamic>;
+      final yeni = (j['version'] as String? ?? '').split('+');
+      final yeniNo = int.tryParse(yeni.length > 1 ? yeni[1] : '') ?? 0;
+      final buNo = int.tryParse(bilgi.buildNumber) ?? 0;
+      if (yeniNo > buNo) {
+        await _web.runJavaScript('kpGuncelleme(${jsonEncode({
+          'surum': yeni[0],
+          'notlar': j['notes'] ?? ''
+        })})');
+      }
+    } catch (_) {
+      // internet yok / depo yok: sessiz
     }
   }
 
