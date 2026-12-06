@@ -127,7 +127,9 @@ class _GoruntuleyiciState extends State<Goruntuleyici> {
       final j = jsonDecode(yanit.body) as Map<String, dynamic>;
       final yeni = (j['version'] as String? ?? '').split('+');
       final yeniNo = int.tryParse(yeni.length > 1 ? yeni[1] : '') ?? 0;
-      final buNo = int.tryParse(bilgi.buildNumber) ?? 0;
+      // islemciye gore bolunmus APK'da Android numaranin basina 1000 x ABI
+      // ekler (arm64: 2006); karsilastirma son uc hanede
+      final buNo = (int.tryParse(bilgi.buildNumber) ?? 0) % 1000;
       if (yeniNo > buNo) {
         await _web.runJavaScript('kpGuncelleme(${jsonEncode({
           'surum': yeni[0],
