@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -16,6 +17,7 @@ import io.flutter.plugin.common.MethodChannel
  *   bekleyen -> {ad, veri} ya da null (uygulamayi acan dosya)
  *   sec      -> dosya secici; {ad, veri} ya da null
  *   yeni     <- uygulama acikken gelen dosya (Flutter'a bildirilir)
+ *   ekranAcik(bool) -> ekran kararmasin / kararabilir
  */
 class MainActivity : FlutterActivity() {
     private val kanalAdi = "kalippro3d/dosya"
@@ -48,6 +50,11 @@ class MainActivity : FlutterActivity() {
                         type = "*/*"
                     }
                     startActivityForResult(i, secimKodu)
+                }
+                "ekranAcik" -> {
+                    if (call.arguments == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    result.success(null)
                 }
                 else -> result.notImplemented()
             }

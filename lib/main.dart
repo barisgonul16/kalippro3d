@@ -93,6 +93,12 @@ class _GoruntuleyiciState extends State<Goruntuleyici> {
       if (b != null) await _gonder(b);
       await _sonlariYolla();
       _guncellemeBak();
+    } else if (m.message.startsWith('metin:')) {
+      // malzeme listesi, dokum raporu, saha notlari: yazi olarak (WhatsApp)
+      await SharePlus.instance.share(ShareParams(text: m.message.substring(6)));
+    } else if (m.message.startsWith('ekran:')) {
+      // sahada modele bakarken ekran kararmasin (menuden kapatilabilir)
+      await _kanal.invokeMethod('ekranAcik', m.message == 'ekran:1');
     } else if (m.message.startsWith('paylas:')) {
       await _paylas(m.message.substring(7));
     } else if (m.message == 'guncelle') {
