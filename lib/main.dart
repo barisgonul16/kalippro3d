@@ -91,11 +91,27 @@ class _GoruntuleyiciState extends State<Goruntuleyici> {
       final b = _bekleyen ?? await _kanal.invokeMethod<Map>('bekleyen');
       _bekleyen = null;
       if (b != null) await _gonder(b);
+      await _sonlariYolla();
       _guncellemeBak();
     } else if (m.message.startsWith('paylas:')) {
       await _paylas(m.message.substring(7));
     } else if (m.message == 'guncelle') {
       await launchUrl(Uri.parse(_apkAdresi), mode: LaunchMode.externalApplication);
+    } else if (m.message.startsWith('son:')) {
+      final k = await _sonKlasor();
+      final f = File('${k.path}/${_temiz(m.message.substring(4))}');
+      if (await f.exists()) {
+        final l = await _sonListe();
+        final o = l.firstWhere((e) => e['dosya'] == m.message.substring(4),
+            orElse: () => {'ad': m.message.substring(4)});
+        await _gonder({'veri': await f.readAsBytes(), 'ad': o['ad']});
+      } else {
+        await _web.runJavaScript(
+            'kpDosya.hata(${jsonEncode('Dosya artık yok; listeden çıkarıldı.')})');
+        await _sonSil(m.message.substring(4));
+      }
+    } else if (m.message.startsWith('son-sil:')) {
+      await _sonSil(m.message.substring(8));
     } else if (m.message == 'ac') {
       final b = await _kanal.invokeMethod<Map>('sec');
       if (b != null) await _gonder(b);
@@ -141,6 +157,75 @@ class _GoruntuleyiciState extends State<Goruntuleyici> {
     }
   }
 
+  // ---- Son acilanlar: acilan dosyanin kopyasi uygulama klasorunde saklanir
+  // (WhatsApp/indirilenler adresinin izni sonra dusebiliyor); en cok 10 dosya
+  static const _sonSiniri = 10;
+
+  Future<Directory> _sonKlasor() async {
+    final d = Directory('${(await getApplicationDocumentsDirectory()).path}/son');
+    if (!await d.exists()) await d.create(recursive: true);
+    return d;
+  }
+
+  String _temiz(String ad) => ad.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+
+  Future<List<Map<String, dynamic>>> _sonListe() async {
+    try {
+      final f = File('${(await _sonKlasor()).path}/liste.json');
+      if (!await f.exists()) return [];
+      return (jsonDecode(await f.readAsString()) as List)
+          .cast<Map<String, dynamic>>();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> _sonYaz(List<Map<String, dynamic>> l) async {
+    final k = await _sonKlasor();
+    await File('${k.path}/liste.json').writeAsString(jsonEncode(l));
+  }
+
+  Future<void> _sonlariYolla() async {
+    if (!_sayfaHazir) return;
+    await _web.runJavaScript('kpSonlar(${jsonEncode(await _sonListe())})');
+  }
+
+  Future<void> _sonEkle(String ad, Uint8List veri) async {
+    try {
+      final k = await _sonKlasor();
+      final dosya = _temiz(ad);
+      final f = File('${k.path}/$dosya');
+      if (!await f.exists() || await f.length() != veri.length) {
+        await f.writeAsBytes(veri);
+      }
+      final l = await _sonListe()..removeWhere((e) => e['dosya'] == dosya);
+      l.insert(0, {
+        'ad': ad,
+        'dosya': dosya,
+        'tarih': DateTime.now().millisecondsSinceEpoch,
+        'boy': veri.length
+      });
+      while (l.length > _sonSiniri) {
+        final at = l.removeLast();
+        final af = File('${k.path}/${at['dosya']}');
+        if (await af.exists()) await af.delete();
+      }
+      await _sonYaz(l);
+      await _sonlariYolla();
+    } catch (e) {
+      debugPrint('KalipPro3D son: $e');
+    }
+  }
+
+  Future<void> _sonSil(String dosya) async {
+    final k = await _sonKlasor();
+    final l = await _sonListe()..removeWhere((e) => e['dosya'] == dosya);
+    final f = File('${k.path}/${_temiz(dosya)}');
+    if (await f.exists()) await f.delete();
+    await _sonYaz(l);
+    await _sonlariYolla();
+  }
+
   Future<void> _gonder(Map d) async {
     if (!_sayfaHazir) {
       _bekleyen = d;
@@ -161,6 +246,7 @@ class _GoruntuleyiciState extends State<Goruntuleyici> {
       await _web.runJavaScript("kpDosya.parca('${b64.substring(i, son)}')");
     }
     await _web.runJavaScript('kpDosya.bitti()');
+    await _sonEkle(ad, veri);
   }
 
   @override

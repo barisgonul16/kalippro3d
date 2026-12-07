@@ -127,6 +127,9 @@ select {
 .liste-satir input { width: 26px; height: 26px; accent-color: var(--vurgu); flex: none; }
 .liste-satir .adet { font: 700 20px var(--font-etiket); min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; }
 .liste-satir .kod { flex: 1; font: 600 16px var(--font-govde); overflow-wrap: anywhere; }
+.son-ac { flex: 1; display: grid; gap: 2px; text-align: left; background: none; border: 0; color: var(--yazi); padding: 8px 2px; cursor: pointer; min-height: 52px; }
+.son-ac .kod { font: 700 17px var(--font-govde); overflow-wrap: anywhere; }
+.son-ac .son-tarih { font: 500 13px var(--font-etiket); color: var(--soluk); }
 .liste-satir.sayildi .kod, .liste-satir.sayildi .adet { opacity: .45; text-decoration: line-through; }
 .liste-alt { margin-top: 8px; color: var(--soluk); font-size: 14px; }
 .ust-cip {
@@ -185,6 +188,7 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
     </div>
     <div class="satir">
       <label class="dugme ana" for="dosya" id="dosya-dugme">Dosya Aç</label>
+      <button class="dugme" id="sonlar-ac" type="button" hidden>Son açılanlar</button>
       <input type="file" id="dosya">
       <button class="dugme secmeli" id="kenar" type="button" aria-pressed="true">Çizgi</button>
       <button class="dugme" id="tema" type="button">Koyu</button>
@@ -1118,7 +1122,7 @@ function listeVeri() {
 }
 function listeAc() {
   if (!M) return;
-  menuAc(false);
+  menuAc(false); sonlarGosterilen = false;
   const v = listeVeri(), govde = $("liste-govde"); govde.replaceChildren();
   const d = gor.dokum >= 0 ? (M.meta.dokumler[gor.dokum] || {}).ad : "Tüm dökümler (toplam)";
   $("liste-baslik").textContent = "Malzeme · " + d + (gor.kat ? " · " + gor.kat + ". kat" : "");
@@ -1432,7 +1436,7 @@ window.kpGuncelleme = (b) => {
   k.append(y, i, x); $("sahne").append(k);
 };
 window.kpDosya = {
-  bas(ad) { gelen = { ad, parca: [] }; menuAc(false); durum("Model açılıyor…"); },
+  bas(ad) { dosyaGeldi = true; gelen = { ad, parca: [] }; menuAc(false); $("liste").hidden = true; durum("Model açılıyor…"); },
   parca(b64) { if (gelen) gelen.parca.push(b64); },
   bitti() {
     if (!gelen) return;
@@ -1442,8 +1446,55 @@ window.kpDosya = {
     const ad = gelen.ad; gelen = null;
     ac(u.buffer, (ad || "").replace(/\.kalip3d$/i, ""));
   },
-  hata(metin) { gelen = null; durum(metin); },
+  hata(metin) { gelen = null; durum(metin); if (!M && sonlar.length) sonlarAc(); },
 };
+// ---- Son acilanlar: uygulama acilan her dosyanin kopyasini saklar (en cok 10);
+// acilista model yoksa liste kendiliginden gelir
+let sonlar = [], sonlarGosterilen = false, dosyaGeldi = false;
+const sonTarih = (ms) => {
+  const t = new Date(ms), b = new Date(), dun = new Date(b - 864e5);
+  const saat = t.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  if (t.toDateString() === b.toDateString()) return "Bugün " + saat;
+  if (t.toDateString() === dun.toDateString()) return "Dün " + saat;
+  return t.toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + " " + saat;
+};
+function sonlarAc() {
+  if (!sonlar.length) return;
+  menuAc(false); sonlarGosterilen = true;
+  $("liste-baslik").textContent = "Son açılanlar";
+  const g = $("liste-govde"); g.replaceChildren();
+  for (const s of sonlar) {
+    const sat = document.createElement("div"); sat.className = "liste-satir";
+    const b = document.createElement("button"); b.type = "button"; b.className = "son-ac";
+    const ad = document.createElement("span"); ad.className = "kod"; ad.textContent = s.ad.replace(/\.kalip3d$/i, "");
+    const t = document.createElement("span"); t.className = "son-tarih";
+    t.textContent = sonTarih(s.tarih) + " · " + (s.boy / 1048576).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " MB";
+    b.append(ad, t);
+    b.onclick = () => { $("liste").hidden = true; durum("Model açılıyor…"); window.KalipApp.postMessage("son:" + s.dosya); };
+    const x = document.createElement("button"); x.type = "button"; x.className = "dugme"; x.textContent = "✕";
+    x.setAttribute("aria-label", s.ad + " listeden çıkar");
+    x.onclick = () => window.KalipApp.postMessage("son-sil:" + s.dosya);
+    sat.append(b, x); g.append(sat);
+  }
+  const dk = document.createElement("div"); dk.className = "satir"; dk.style.marginTop = "10px";
+  const d = document.createElement("button"); d.type = "button"; d.className = "dugme ana"; d.textContent = "Başka dosya aç";
+  d.onclick = () => window.KalipApp.postMessage("ac");
+  dk.append(d); g.append(dk);
+  $("liste").hidden = false;
+}
+window.kpSonlar = (l) => {
+  sonlar = l || [];
+  $("sonlar-ac").hidden = !sonlar.length;
+  const acik = !$("liste").hidden && sonlarGosterilen;
+  if (!sonlar.length) {
+    if (acik) $("liste").hidden = true;
+    if (!M && !dosyaGeldi) durum("Telefonunuzdaki .kalip3d dosyasına dokunun ya da alttaki menüden Dosya Aç'ı seçin.");
+    return;
+  }
+  if (!M && !dosyaGeldi) durum("Aşağıdaki son açılan dosyalardan birine dokunun ya da Başka dosya aç'ı seçin.");
+  if (acik || (!M && !dosyaGeldi)) sonlarAc();
+};
+$("sonlar-ac").addEventListener("click", sonlarAc);
 if (uygulama) {
   $("dosya-dugme").addEventListener("click", (e) => { e.preventDefault(); window.KalipApp.postMessage("ac"); });
 }
