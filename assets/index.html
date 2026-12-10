@@ -183,6 +183,8 @@ select {
 }
 .olcum .buyuk { font: 700 22px var(--font-etiket); }
 .olcum .kucuk { color: var(--soluk); font-size: 12.5px; }
+#anahtar { position: absolute; inset: 60px max(8px, env(safe-area-inset-right, 0px)) auto auto; width: 170px; height: 140px; background: var(--panel); border: 2px solid var(--cizgi); border-radius: 10px; box-shadow: 0 2px 10px rgb(0 0 0 / .18); }
+#anahtar.buyuk { width: min(330px, calc(100% - 16px)); }
 input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 @media (max-width: 420px) { .ipucu { display: none; } }
 </style>
@@ -202,6 +204,7 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
       <button class="dugme" id="cephe-sonraki" type="button" aria-label="Sonraki duvar">▶</button>
       <button class="dugme" id="cephe-kapat" type="button" aria-label="Görünüşü kapat">✕</button>
     </div>
+    <canvas id="anahtar" aria-label="Bakış yönü planı" hidden></canvas>
     <div id="buyutec" aria-hidden="true" hidden></div>
   </div>
 
@@ -333,7 +336,9 @@ function cozumle(u) {
     o += 4;
     for (const c of meta.cizimler) cizimler.push({ ...c, svg: u.slice(o + c.bas, o + c.bas + c.boy) });
   }
-  return { meta, N, Q, renk, parca, bayrak, aksTur, cizimler };
+  // masaustu PDF raporu (bilgisayardaki "Rapor Olustur" ile ayni sayfalar)
+  const rapor = meta.rapor && o + meta.rapor.bas + meta.rapor.boy <= u.byteLength ? u.subarray(o + meta.rapor.bas, o + meta.rapor.bas + meta.rapor.boy) : null;
+  return { meta, N, Q, renk, parca, bayrak, aksTur, cizimler, rapor };
 }
 
 // ---- WebGL ----
@@ -1154,7 +1159,7 @@ function czUc(x, y) {                 // 26 px icindeki en yakin kose / donus (o
 function cizimGoster() {
   const k = $("cizim"), hepsi = (M.cizimler || []).filter((c) => !c.tur);
   $("sahne").dataset.kip = cz.acik ? "2d" : "3d";
-  cz.cephe = null; $("cephe-nav").hidden = true;
+  cz.cephe = null; $("cephe-nav").hidden = true; $("anahtar").hidden = true;
   if (!cz.acik || !hepsi.length) { k.hidden = true; ciz_iste = true; return; }
   // butun plan cizimi yoksa (eski dosya) ilk dokum
   if (!hepsi.some((c) => c.dokum === gor.dokum)) { gor.dokum = hepsi[0].dokum; $("dokum").value = String(gor.dokum); ozetYaz(); }
@@ -1511,12 +1516,22 @@ function pdfSec() {
   };
   const say = (dl) => dl.reduce((t, i) => t + Math.max(1, pdfCizimleri(i).length), 0);
   const hepsi = M.meta.dokumler.map((_, i) => i);
-  if (gor.dokum >= 0) ekle("Seçili döküm", M.meta.dokumler[gor.dokum].ad + " · " + say([gor.dokum]) + " sayfa", () => pdfYap([gor.dokum]), true);
-  ekle("Bütün dökümler", hepsi.length + " döküm · özet + " + say(hepsi) + " sayfa", () => pdfYap(hepsi, true), gor.dokum < 0);
-  const kur = hepsi.filter((i) => durumNo(i) === 1);
-  if (kur.length) ekle("Kurulan dökümler", kur.map((i) => M.meta.dokumler[i].ad).join(", "), () => pdfYap(kur));
   const al = document.createElement("div"); al.className = "liste-alt";
-  al.textContent = "Her sayfada plan çizimi, malzeme listesi (adetler), kalıp m² / beton m³, durum ve notlar olur. WhatsApp'tan gönderilebilir, yazdırılabilir.";
+  const rp = M.meta.rapor;
+  if (M.rapor && rp) {                 // bilgisayardaki raporun kendisi
+    const ad = M.meta.proje || "Proje";
+    const sd = gor.dokum >= 0 ? rp.dokumler[gor.dokum] || [] : [];
+    if (sd.length) ekle("Seçili döküm", M.meta.dokumler[gor.dokum].ad + " · " + sd.length + " sayfa", () => raporGonder(sd, ad + " - " + M.meta.dokumler[gor.dokum].ad + ".pdf"), true);
+    ekle("Bütün proje", "Bilgisayardaki raporun tamamı", () => raporGonder(null, ad + " - rapor.pdf"), !sd.length);
+    ekle("Saha durumu", "Döküm durumları, tarihler ve saha notlarıyla (telefonda hazırlanır)", () => pdfYap(hepsi, true));
+    al.textContent = "Döküm sayfaları bilgisayardaki \"Rapor Oluştur\" PDF'inin aynısıdır: plan, kat ve görünüş çizimleri, malzeme tabloları. WhatsApp'tan gönderilebilir, yazdırılabilir.";
+  } else {
+    if (gor.dokum >= 0) ekle("Seçili döküm", M.meta.dokumler[gor.dokum].ad + " · " + say([gor.dokum]) + " sayfa", () => pdfYap([gor.dokum]), true);
+    ekle("Bütün dökümler", hepsi.length + " döküm · özet + " + say(hepsi) + " sayfa", () => pdfYap(hepsi, true), gor.dokum < 0);
+    const kur = hepsi.filter((i) => durumNo(i) === 1);
+    if (kur.length) ekle("Kurulan dökümler", kur.map((i) => M.meta.dokumler[i].ad).join(", "), () => pdfYap(kur));
+    al.textContent = "Bu dosyada bilgisayardaki rapor yok. Bilgisayardaki PDF'in aynısı için projeyi KalipPro'da Dosya › Telefon için 3D Aktar ile yeniden aktarın.";
+  }
   g.append(al);
   $("liste").hidden = false; $("liste").scrollTop = 0;
 }
@@ -1721,6 +1736,61 @@ function pdfBaytlari(sayfalar) {         // en sade PDF 1.4: her sayfa bir JPEG
   const out = new Uint8Array(uz); let o = 0; for (const b of par) { out.set(b, o); o += b.length; }
   return out;
 }
+// ---- masaustu raporundan sayfa ayiklama: Qt PDF'i (klasik xref) nesneleri
+// oldugu gibi kopyalanir, yalniz secili sayfalardan ulasilanlar alinir ----
+function pdfAyikla(b, sayfalar) {
+  const t = new TextDecoder("latin1").decode(b);
+  const sx = t.lastIndexOf("startxref"), xo = parseInt(t.slice(sx + 9).trim(), 10);
+  const off = new Map();
+  let p = t.indexOf("\n", xo) + 1;
+  for (;;) {                                 // "bas sayi" alt bolumleri
+    const m = /^(\d+) (\d+)\s*\r?\n/.exec(t.slice(p, p + 40));
+    if (!m) break;
+    p += m[0].length;
+    const bas = +m[1], n = +m[2];
+    for (let i = 0; i < n; i++, p += 20) if (t[p + 17] === "n") off.set(bas + i, parseInt(t.slice(p, p + 10), 10));
+  }
+  const tr = t.slice(t.indexOf("trailer", xo), sx);
+  const kok = +/\/Root (\d+) 0 R/.exec(tr)[1], bilgi = /\/Info (\d+) 0 R/.exec(tr), boy = +/\/Size (\d+)/.exec(tr)[1];
+  const sirali = [...off.entries()].sort((a, c) => a[1] - c[1]), son = new Map();
+  sirali.forEach(([k, o], i) => son.set(k, i + 1 < sirali.length ? sirali[i + 1][1] : xo));
+  const sozluk = (k) => { const o = off.get(k), e = son.get(k), h = t.slice(o, e), s = h.search(/stream\r?\n/); return s < 0 ? h : h.slice(0, s); };
+  const pagesNo = +/\/Pages (\d+) 0 R/.exec(sozluk(kok))[1];
+  const kids = [...sozluk(pagesNo).matchAll(/(\d+) 0 R/g)].map((m) => +m[1]);
+  const secili = sayfalar ? sayfalar.map((i) => kids[i]).filter((k) => k != null) : kids;
+  const al = new Set([pagesNo]), yig = [kok, ...secili];
+  if (bilgi) yig.push(+bilgi[1]);
+  while (yig.length) {
+    const k = yig.pop();
+    if (al.has(k) || !off.has(k)) continue;
+    al.add(k);
+    for (const m of sozluk(k).replace(/\/Parent \d+ 0 R/g, "").matchAll(/(\d+) 0 R/g)) if (!al.has(+m[1])) yig.push(+m[1]);
+  }
+  const enc = new TextEncoder(), par = [], yer = new Map();
+  let n = 0;
+  const yaz = (x) => { const y = typeof x === "string" ? enc.encode(x) : x; par.push(y); n += y.length; };
+  yaz("%PDF-1.4\n"); yaz(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+  for (const k of [...al].sort((a, c) => a - c)) {
+    yer.set(k, n);
+    if (k === pagesNo) yaz(k + " 0 obj\n<<\n/Type /Pages\n/Kids [" + secili.map((q) => q + " 0 R").join(" ") + "]\n/Count " + secili.length + "\n>>\nendobj\n");
+    else yaz(b.subarray(off.get(k), son.get(k)));
+  }
+  const xr = n;
+  let x = "xref\n0 " + boy + "\n0000000000 65535 f \n";
+  for (let k = 1; k < boy; k++) x += yer.has(k) ? String(yer.get(k)).padStart(10, "0") + " 00000 n \n" : "0000000000 00000 f \n";
+  yaz(x + "trailer\n<<\n/Size " + boy + "\n/Root " + kok + " 0 R" + (bilgi ? "\n/Info " + bilgi[1] + " 0 R" : "") + "\n>>\nstartxref\n" + xr + "\n%%EOF\n");
+  const c = new Uint8Array(n); let o = 0; for (const y of par) { c.set(y, o); o += y.length; }
+  return c;
+}
+async function raporGonder(sayfalar, ad) {
+  $("liste").hidden = true;
+  durum("PDF hazırlanıyor…");
+  await new Promise((r) => setTimeout(r, 30));
+  try {
+    const pdf = sayfalar ? pdfAyikla(M.rapor, sayfalar) : M.rapor;
+    durum(""); await pdfGonder(pdf, ad.replace(/[\\/:*?"<>|]/g, "_"));
+  } catch (e) { durum("PDF hazırlanamadı: " + e.message); setTimeout(() => durum(""), 3000); }
+}
 async function pdfGonder(pdf, ad) {
   if (uygulama) {                      // uygulamaya parca parca (base64), Android paylasim ekrani acar
     let ikili = ""; for (let i = 0; i < pdf.length; i += 32768) ikili += String.fromCharCode.apply(null, pdf.subarray(i, i + 32768));
@@ -1801,8 +1871,65 @@ function cepheAc(i) {
   $("cephe-ad").textContent = "Duvar " + (i + 1) + "/" + l.length + " · " + l[i].baslik;
   $("cephe-nav").hidden = false;
   czSigdir();
+  anahtarCiz();
 }
-function cepheKapat() { cz.cephe = null; $("cephe-nav").hidden = true; cz.c = null; cizimGoster(); czSigdir(); }
+function cepheKapat() { cz.cephe = null; $("cephe-nav").hidden = true; $("anahtar").hidden = true; cz.c = null; cizimGoster(); czSigdir(); }
+// ---- anahtar plan: hangi duvar, hangi taraftan bakiliyor (masaustu 4 ekranin
+// planindaki mavi on yuz / kirmizi arka yuz, A sol uc, B sag uc) ----
+const ON_RENK = "#3C8DFF", ARKA_RENK = "#FF5050";
+function anahtarCiz() {
+  const k = $("anahtar"), c = cz.c;
+  if (cz.cephe == null || !c || !c.yon) { k.hidden = true; return; }
+  k.hidden = false;
+  // butun binanin duvarlari gri (duvarin binadaki yeri), secili duvar renkli
+  const l = (M.cizimler || []).filter((q) => q.tur === "cephe" && q.yon);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const q of l) for (const [x, y] of [...q.yon.on, ...(q.yon.arka || [])]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const bas = 20, kn = 30;                  // ust baslik, kenarda ok payi
+  // kutu binanin en / boy oranini izler (uzun bina: yassi kutu)
+  const W = k.clientWidth, oran = (y1 - y0) / Math.max(1, x1 - x0);
+  k.style.height = Math.round(Math.min(W * 1.3, Math.max(W * 0.55, (W - 2 * kn) * oran + bas + 2 * kn))) + "px";
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), H = k.clientHeight;
+  k.width = Math.round(W * dpr); k.height = Math.round(H * dpr);
+  const g = k.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const st = getComputedStyle(document.documentElement), yazi = st.getPropertyValue("--yazi").trim() || "#222", soluk = st.getPropertyValue("--soluk").trim() || "#888";
+  const s = Math.min((W - 2 * kn) / Math.max(1, x1 - x0), (H - bas - 2 * kn) / Math.max(1, y1 - y0));
+  const ox = (W - (x1 - x0) * s) / 2, oy = bas + (H - bas - (y1 - y0) * s) / 2;
+  const E = ([x, y]) => [ox + (x - x0) * s, oy + (y1 - y) * s];   // plan Y yukari
+  g.font = "700 12px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = soluk; g.fillText("Nereden bakılıyor", W / 2, 11);
+  g.save(); g.beginPath(); g.rect(4, bas, W - 8, H - bas - 4); g.clip();
+  g.lineCap = "round";
+  const cizgi = (u, renk, kal) => { const a = E(u[0]), b = E(u[1]); g.strokeStyle = renk; g.lineWidth = kal; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
+  for (const q of l) {                      // baska dokumler soluk, bu dokum koyu gri
+    if (q === c) continue;
+    g.globalAlpha = q.dokum === c.dokum ? 1 : 0.4;
+    cizgi(q.yon.on, soluk, 2); if (q.yon.arka) cizgi(q.yon.arka, soluk, 2);
+  }
+  g.globalAlpha = 1;
+  const y = c.yon, n = [y.n[0], -y.n[1]];   // ekranda yuz normali
+  cizgi(y.on, ON_RENK, 5);
+  if (y.arka) cizgi(y.arka, ARKA_RENK, 5);
+  const ok = (u, yonX, yonY, renk, ad) => {  // goz: duvara dogru ok
+    const a = E(u[0]), b = E(u[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    const ux = mx + yonX * 24, uy = my + yonY * 24, ux2 = mx + yonX * 7, uy2 = my + yonY * 7;
+    g.strokeStyle = renk; g.fillStyle = renk; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(ux, uy); g.lineTo(ux2, uy2); g.stroke();
+    const px = -yonY, py = yonX;
+    g.beginPath(); g.moveTo(ux2 - yonX * 0, uy2); g.lineTo(ux2 + yonX * 8 + px * 6, uy2 + yonY * 8 + py * 6); g.lineTo(ux2 + yonX * 8 - px * 6, uy2 + yonY * 8 - py * 6); g.closePath(); g.fill();
+    g.beginPath(); g.arc(ux, uy, 6, 0, Math.PI * 2); g.fill();
+    g.font = "800 10px system-ui, sans-serif";
+    const tx = Math.min(W - 16, Math.max(16, ux + yonX * 16 + (Math.abs(yonX) > .5 ? yonX * 6 : 0))), ty = Math.min(H - 6, Math.max(bas + 4, uy + yonY * 14));
+    g.fillText(ad, tx, ty);
+  };
+  ok(y.on, n[0], n[1], ON_RENK, "ÖN");
+  if (y.arka) ok(y.arka, -n[0], -n[1], ARKA_RENK, "ARKA");
+  const a = E(y.on[0]), b = E(y.on[1]), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L;
+  g.font = "800 13px system-ui, sans-serif"; g.fillStyle = yazi;
+  g.fillText("A", a[0] - dx * 11, a[1] - dy * 11); g.fillText("B", b[0] + dx * 11, b[1] + dy * 11);
+  g.restore();
+}
+$("anahtar").addEventListener("click", () => { $("anahtar").classList.toggle("buyuk"); anahtarCiz(); });
 // ---- ekrani paylas: gorunen cizim + olcum + baslik bir resim ----
 async function paylas() {
   if (!M) return;
@@ -1913,7 +2040,7 @@ $("dokum").addEventListener("change", (e) => {
 });
 $("plan").addEventListener("click", (e) => {
   if (M && (M.cizimler || []).length) {          // masaustu 1. / 2. kat cizimleri
-    cz.acik = !cz.acik; cz.cephe = null; $("cephe-nav").hidden = true;
+    cz.acik = !cz.acik; cz.cephe = null; $("cephe-nav").hidden = true; $("anahtar").hidden = true;
     if (cz.acik) cz.kat3d = gor.kat; else { gor.kat = cz.kat3d; katIsaretle(); }
     e.currentTarget.setAttribute("aria-pressed", String(cz.acik));
     secimYap(null); cizimGoster();
@@ -1953,6 +2080,7 @@ $("tutamac").addEventListener("click", () => seritGoster(true));
 function temaUygula(t) {
   gor.tema = t; document.documentElement.dataset.tema = t;
   $("tema").textContent = t === "gece" ? "Açık" : "Koyu"; ciz_iste = true;
+  if (typeof anahtarCiz === "function" && M) anahtarCiz();
 }
 $("tema").addEventListener("click", () => {
   temaUygula(gor.tema === "gece" ? "gunes" : "gece");
@@ -1988,7 +2116,7 @@ async function ac(buf, kaynak) {
     const yuz = m.N.toLocaleString("tr-TR");
     $("alt").textContent = [kaynak === "Örnek model" ? kaynak : "", m.meta.dokumler.length + " döküm", m.meta.parcalar.length.toLocaleString("tr-TR") + " pano", m.meta.tarih].filter(Boolean).join(" · ");
     olc.a = olc.b = null; olcumYaz();
-    bulKapat(); $("liste").hidden = true; $("cephe-nav").hidden = true; cz.cephe = null;
+    bulKapat(); $("liste").hidden = true; $("cephe-nav").hidden = true; $("anahtar").hidden = true; cz.cephe = null;
     $("cephe-ac").hidden = !(m.cizimler || []).some((c) => c.tur === "cephe");
     cz.c = null; cz.acik = false; $("plan").setAttribute("aria-pressed", "false"); cizimGoster();
     paneliKur(); dokumAdlari(); ozetYaz(); sigdir();
