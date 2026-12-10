@@ -93,6 +93,16 @@ class _GoruntuleyiciState extends State<Goruntuleyici> {
       if (b != null) await _gonder(b);
       await _sonlariYolla();
       _guncellemeBak();
+    } else if (m.message.startsWith('pdf-bas:')) {
+      // dokumlerin PDF'i sayfadan parca parca (base64) gelir
+      _pdfAd = m.message.substring(8);
+      _pdf = StringBuffer();
+    } else if (m.message.startsWith('pdf-parca:')) {
+      _pdf?.write(m.message.substring(10));
+    } else if (m.message == 'pdf-bitti') {
+      final b = _pdf;
+      _pdf = null;
+      if (b != null) await _pdfPaylas(_pdfAd, b.toString());
     } else if (m.message.startsWith('metin:')) {
       // malzeme listesi, dokum raporu, saha notlari: yazi olarak (WhatsApp)
       await SharePlus.instance.share(ShareParams(text: m.message.substring(6)));
@@ -121,6 +131,21 @@ class _GoruntuleyiciState extends State<Goruntuleyici> {
     } else if (m.message == 'ac') {
       final b = await _kanal.invokeMethod<Map>('sec');
       if (b != null) await _gonder(b);
+    }
+  }
+
+  StringBuffer? _pdf;
+  String _pdfAd = 'KalipPro.pdf';
+
+  Future<void> _pdfPaylas(String ad, String b64) async {
+    try {
+      final dir = await getTemporaryDirectory();
+      final f = File('${dir.path}/${ad.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')}');
+      await f.writeAsBytes(base64Decode(b64));
+      await SharePlus.instance.share(ShareParams(
+          files: [XFile(f.path, mimeType: 'application/pdf')], text: ad));
+    } catch (e) {
+      await _web.runJavaScript('kpDosya.hata(${jsonEncode('PDF paylaşılamadı: $e')})');
     }
   }
 

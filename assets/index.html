@@ -49,6 +49,14 @@ body {
   bottom: calc(52px + env(safe-area-inset-bottom, 0px)); max-height: 70%; overflow-y: auto; touch-action: pan-y;
   padding-block: 10px; display: grid; gap: 10px;
 }
+.karolar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.karo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 74px;
+  border: 2px solid var(--cizgi); border-radius: 10px; background: var(--panel); color: var(--yazi); cursor: pointer; padding: 6px 4px; }
+.karo svg { width: 26px; height: 26px; fill: none; stroke: var(--vurgu); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.karo b { font: 700 14px var(--font-etiket); text-align: center; line-height: 1.1; }
+.ayar { border-top: 1px solid var(--cizgi); padding-top: 6px; }
+.ayar summary { font: 700 15px var(--font-etiket); color: var(--soluk); cursor: pointer; padding: 6px 0; list-style-position: inside; }
+.ayar[open] > * + * { margin-top: 8px; }
 .menu h1 { margin: 0; font: 700 16px var(--font-etiket); overflow-wrap: anywhere; }
 .menu .alt { color: var(--soluk); font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .tutamac {
@@ -155,6 +163,9 @@ select {
 .not-sat { flex: 1; display: grid; gap: 2px; text-align: left; background: none; border: 0; color: var(--yazi); padding: 6px 2px; cursor: pointer; font: 600 16px var(--font-govde); overflow-wrap: anywhere; }
 .not-sat small { color: var(--soluk); font: 500 13px var(--font-etiket); }
 .liste-satir.sayildi .not-sat { opacity: .5; text-decoration: line-through; }
+.pdf-secim { width: 100%; margin-bottom: 8px; min-height: 64px; }
+.pdf-secim small { color: var(--soluk); font: 500 13px var(--font-etiket); }
+.pdf-secim.ana { border-color: var(--vurgu); }
 .liste-alt { margin-top: 8px; color: var(--soluk); font-size: 14px; }
 .ust-cip {
   position: absolute; top: 8px; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px));
@@ -204,25 +215,29 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
       <span class="deger" id="ozet-m2"></span><span class="soluk">kalıp</span>
       <span class="deger" id="ozet-m3"></span><span class="soluk">beton</span>
     </div>
-    <div class="cipler" id="katmanlar" aria-label="Katmanlar"></div>
-    <div class="satir">
-      <button class="dugme" id="liste-ac" type="button">Malzeme listesi</button>
-      <button class="dugme" id="cephe-ac" type="button" hidden>Görünüşler</button>
-      <button class="dugme" id="paylas" type="button">Ekranı paylaş</button>
-    </div>
-    <div class="satir">
-      <button class="dugme" id="takip-ac" type="button">Döküm takibi</button>
-      <button class="dugme" id="notlar-ac" type="button">Notlar</button>
-      <button class="dugme secmeli" id="ekran-acik" type="button" aria-pressed="true" hidden>Ekran açık</button>
+    <div class="karolar">
+      <button class="karo" id="liste-ac" type="button"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><b>Malzeme listesi</b></button>
+      <button class="karo" id="takip-ac" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M3 12h8M11 9v6"/></svg><b>Döküm takibi</b></button>
+      <button class="karo" id="notlar-ac" type="button"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg><b>Notlar</b></button>
+      <button class="karo" id="pdf-ac" type="button"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13h7M9 17h5"/></svg><b>PDF gönder</b></button>
+      <button class="karo" id="paylas" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><b>Ekran resmi</b></button>
+      <button class="karo" id="cephe-ac" type="button" hidden><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M3 12h18M9 5v14M15 5v14"/></svg><b>Görünüşler</b></button>
     </div>
     <div class="satir">
       <label class="dugme ana" for="dosya" id="dosya-dugme">Dosya Aç</label>
       <button class="dugme" id="sonlar-ac" type="button" hidden>Son açılanlar</button>
       <input type="file" id="dosya">
-      <button class="dugme secmeli" id="kenar" type="button" aria-pressed="true">Çizgi</button>
-      <button class="dugme" id="tema" type="button">Koyu</button>
     </div>
-    <div class="alt">Çift dokununca alttaki şerit gizlenir, boş yere dokununca geri gelir.</div>
+    <details class="ayar">
+      <summary>Görünüm ayarları</summary>
+      <div class="cipler" id="katmanlar" aria-label="Katmanlar"></div>
+      <div class="satir">
+        <button class="dugme secmeli" id="kenar" type="button" aria-pressed="true">Çizgi</button>
+        <button class="dugme" id="tema" type="button">Koyu</button>
+        <button class="dugme secmeli" id="ekran-acik" type="button" aria-pressed="true" hidden>Ekran açık</button>
+      </div>
+      <div class="alt">Çift dokununca alttaki şerit gizlenir, boş yere dokununca geri gelir.</div>
+    </details>
   </section>
   <section class="liste" id="liste" hidden aria-label="Malzeme listesi">
     <div class="liste-bas"><h2 id="liste-baslik">Malzeme listesi</h2><button class="dugme" id="liste-kapat" type="button" aria-label="Listeyi kapat">✕</button></div>
@@ -1041,31 +1056,36 @@ function svgCoz(c) {
   const ek = c.etiketler && c.etiketler.length ? c.etiketler.concat(yazi) : yazi;
   return (c.hazir = { dolgu, cizgi: [...cizgi.values()], etiket: ek, uc: new Float32Array(uc) });
 }
-const olculen = new Map();
+const olculenEkran = new Map();
 function czCiz() {
   const k = $("cizim"), dpr = Math.min(window.devicePixelRatio || 1, 3), gun = gor.tema !== "gece";
   const w = k.clientWidth, h = k.clientHeight, W = Math.round(w * dpr), H = Math.round(h * dpr);
   if (k.width !== W || k.height !== H) { k.width = W; k.height = H; }
-  const g = k.getContext("2d", { alpha: false }), v = svgCoz(cz.c);
+  const g = k.getContext("2d", { alpha: false });
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
   g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--zemin").trim(); g.fillRect(0, 0, W, H);
-  g.setTransform(dpr * cz.s, 0, 0, dpr * cz.s, dpr * cz.tx, dpr * cz.ty);
+  cz.yazilan = cizimBoya(g, cz.c, cz.s, cz.tx, cz.ty, w, h, dpr, gun, bul);
+}
+// 2D cizim herhangi bir tuvale (ekran ya da PDF sayfasi): ekran = svg * S + (TX, TY)
+function cizimBoya(g, c, S, TX, TY, w, h, dpr, gun, bulV, yaziBoy) {
+  const v = svgCoz(c);
+  g.setTransform(dpr * S, 0, 0, dpr * S, dpr * TX, dpr * TY);
   for (const d of v.dolgu) { g.globalAlpha = gun ? (d.o > 0.5 ? d.o : Math.min(0.6, Math.max(d.o * 3, 0.45))) : d.o; g.fillStyle = d.renk; g.fill(d.yol, "evenodd"); }
   g.lineJoin = "miter"; g.lineCap = "butt";
   for (const c of v.cizgi) {
     g.globalAlpha = gun ? Math.max(c.o, 0.3) : c.o; g.strokeStyle = gun ? baski(c.renk) : c.renk;
-    g.lineWidth = c.olcekli ? c.kal : Math.min(c.kal, 3) * (gun ? 1.15 : 1) / cz.s;
+    g.lineWidth = c.olcekli ? c.kal : Math.min(c.kal, 3) * (gun ? 1.15 : 1) / S;
     g.setLineDash(c.kesik.map((x) => x * g.lineWidth)); g.stroke(c.yol);
   }
   g.setLineDash([]); g.globalAlpha = 1;
   // malzeme adlari: panonun boyuna sigan en uzun yazilis, ust uste binmeden
-  const boy = 13, kutular = [];
+  const boy = yaziBoy || 13, kutular = [], olculen = boy === 13 ? olculenEkran : new Map();
   g.font = "700 " + boy + "px " + getComputedStyle(document.body).fontFamily;
   g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 4;
   const gen = (t) => { let x = olculen.get(t); if (x === undefined) olculen.set(t, x = g.measureText(t).width); return x; };
   for (const [x, y, aci, uz, ad, nx, ny, sol] of v.etiket) {
     if (sol) {                         // svg'nin kendi yazisi: oldugu yerde, sola dayali
-      const px = x * cz.s + cz.tx, py = y * cz.s + cz.ty, en = gen(ad);
+      const px = x * S + TX, py = y * S + TY, en = gen(ad);
       if (px > w || px + en < 0 || py < 0 || py - boy > h) continue;
       if (kutular.some((q) => Math.abs(q[0] - (px + en / 2)) < q[2] + en / 2 && Math.abs(q[1] - (py - boy / 2)) < q[3] + boy / 2)) continue;
       kutular.push([px + en / 2, py - boy / 2, en / 2, boy / 2]);
@@ -1076,10 +1096,10 @@ function czCiz() {
       g.textAlign = "center"; g.textBaseline = "middle";
       continue;
     }
-    const L = uz * cz.s * 1.08;
+    const L = uz * S * 1.08;
     let t = ad; if (gen(t) > L) t = ad.replace(/^PNL-/, "");
     if (gen(t) > L) continue;
-    const px = x * cz.s + cz.tx + nx * (boy / 2 + 4), py = y * cz.s + cz.ty + ny * (boy / 2 + 4);
+    const px = x * S + TX + nx * (boy / 2 + 4), py = y * S + TY + ny * (boy / 2 + 4);
     const rad = aci * Math.PI / 180, ca = Math.abs(Math.cos(rad)), sa = Math.abs(Math.sin(rad));
     const ex = (gen(t) * ca + boy * sa) / 2, ey = (gen(t) * sa + boy * ca) / 2;
     if (px + ex < 0 || px - ex > w || py + ey < 0 || py - ey > h) continue;
@@ -1089,18 +1109,18 @@ function czCiz() {
     g.strokeStyle = gun ? "#ffffff" : "#1b2026"; g.strokeText(t, 0, 0);
     g.fillStyle = gun ? "#000000" : "#ffffff"; g.fillText(t, 0, 0);
   }
-  cz.yazilan = kutular.length;
-  if (bul && bul.tur === "kod") {
+  if (bulV && bulV.tur === "kod") {
     g.lineCap = "round"; g.strokeStyle = "#ff7a00"; g.globalAlpha = 0.85;
     for (const [x, y, aci, uz, ad, nx, ny, , kod] of v.etiket) {
-      if ((kod || ad) !== bul.deger || !uz || uz > 1e8) continue;
-      const rad = aci * Math.PI / 180, dx = Math.cos(rad) * uz / 2 * cz.s, dy = Math.sin(rad) * uz / 2 * cz.s;
-      const px = x * cz.s + cz.tx - nx * 7, py = y * cz.s + cz.ty - ny * 7;
+      if ((kod || ad) !== bulV.deger || !uz || uz > 1e8) continue;
+      const rad = aci * Math.PI / 180, dx = Math.cos(rad) * uz / 2 * S, dy = Math.sin(rad) * uz / 2 * S;
+      const px = x * S + TX - nx * 7, py = y * S + TY - ny * 7;
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineWidth = 9;
       g.beginPath(); g.moveTo(px - dx, py - dy); g.lineTo(px + dx, py + dy); g.stroke();
     }
     g.globalAlpha = 1;
   }
+  return kutular.length;
 }
 function czYakinlas(f, x, y) {
   const s2 = Math.min(Math.max(cz.s * f, 0.002), 20);
@@ -1156,7 +1176,8 @@ function katIsaretle() {
 // ---- malzeme listesi (secili dokum ve kat), sayim isareti telefonda saklanir ----
 function sayimAnahtar(kod) { return ["sayim", M.meta.proje, gor.dokum >= 0 ? (M.meta.dokumler[gor.dokum] || {}).ad : "*", gor.kat, kod].join("|"); }
 function kapsamda(d, k) { return (gor.dokum < 0 || d === gor.dokum) && (!gor.kat || (k || 1) === gor.kat); }
-function listeVeri() {
+function listeVeri(dd = gor.dokum, kk = gor.kat) {
+  const kapsamda = (d, k) => (dd < 0 || d === dd) && (!kk || (k || 1) === kk);
   const P = M.meta.parcalar.length, pano = new Map(), aks = new Map();
   M.meta.parcalar.forEach((p) => { if (kapsamda(p.d, p.kat)) { const k = p.k || p.a; pano.set(k, (pano.get(k) || 0) + 1); } });
   const gorulen = new Set();
@@ -1344,7 +1365,7 @@ function katUstZ(di, k) {               // 2D'den eklenen notun yuksekligi: o do
   return (z > -Infinity ? z : 0) + M.merkez[2];
 }
 function notKaydet() { depo.yaz("notlar|" + M.meta.proje, notlar); notSayiYaz(); ciz_iste = true; }
-function notSayiYaz() { const a = notlar.filter((n) => !n.b).length; $("notlar-ac").textContent = "Notlar" + (notlar.length ? " (" + a + ")" : ""); }
+function notSayiYaz() { const a = notlar.filter((n) => !n.b).length; $("notlar-ac").querySelector("b").textContent = "Notlar" + (a ? " (" + a + ")" : ""); }
 function notYer(n) { return [n.d, n.k && (M.meta.katlar || []).length > 1 ? n.k + ". kat" : "", n.a].filter(Boolean).join(" · "); }
 function notYeni(p, di, kat, ad) {
   notDuzenle({ id: Date.now(), m: "", p, d: di >= 0 && M.meta.dokumler[di] ? M.meta.dokumler[di].ad : null, k: kat || 0, a: ad || "", t: Date.now(), b: false }, true);
@@ -1474,6 +1495,244 @@ function igneBul(px, py) {
   let en = 24, b = null;
   for (const [ix, iy, n] of igneYerleri) { const d = Math.hypot(ix - x, iy - y); if (d < en) { en = d; b = n; } }
   return b;
+}
+
+// ---- PDF: her dokum (ve katı) bir A4 sayfa: plan cizimi, malzeme listesi, durum, notlar ----
+// sayfalar tuvalde resim olarak cizilir (Turkce harf / yazi tipi derdi yok), JPEG olarak PDF'e konur
+function pdfSec() {
+  if (!M) return;
+  menuAc(false); sonlarGosterilen = false;
+  $("liste-baslik").textContent = "PDF gönder";
+  const g = $("liste-govde"); g.replaceChildren();
+  const ekle = (yazi, alt, fn, ana) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "karo pdf-secim" + (ana ? " ana" : "");
+    const t = document.createElement("b"); t.textContent = yazi; const k = document.createElement("small"); k.textContent = alt;
+    b.append(t, k); b.onclick = fn; g.append(b);
+  };
+  const say = (dl) => dl.reduce((t, i) => t + Math.max(1, pdfCizimleri(i).length), 0);
+  const hepsi = M.meta.dokumler.map((_, i) => i);
+  if (gor.dokum >= 0) ekle("Seçili döküm", M.meta.dokumler[gor.dokum].ad + " · " + say([gor.dokum]) + " sayfa", () => pdfYap([gor.dokum]), true);
+  ekle("Bütün dökümler", hepsi.length + " döküm · özet + " + say(hepsi) + " sayfa", () => pdfYap(hepsi, true), gor.dokum < 0);
+  const kur = hepsi.filter((i) => durumNo(i) === 1);
+  if (kur.length) ekle("Kurulan dökümler", kur.map((i) => M.meta.dokumler[i].ad).join(", "), () => pdfYap(kur));
+  const al = document.createElement("div"); al.className = "liste-alt";
+  al.textContent = "Her sayfada plan çizimi, malzeme listesi (adetler), kalıp m² / beton m³, durum ve notlar olur. WhatsApp'tan gönderilebilir, yazdırılabilir.";
+  g.append(al);
+  $("liste").hidden = false; $("liste").scrollTop = 0;
+}
+function pdfCizimleri(i) {
+  return (M.cizimler || []).filter((c) => !c.tur && c.dokum === i).sort((a, b) => a.kat - b.kat);
+}
+const PDF_W = 700, PDF_H = 990, PDF_O = 2;        // mantiksal A4 (x2 piksel)
+function pdfSayfa() {
+  const c = document.createElement("canvas"); c.width = PDF_W * PDF_O; c.height = PDF_H * PDF_O;
+  const g = c.getContext("2d", { alpha: false }); g.setTransform(PDF_O, 0, 0, PDF_O, 0, 0);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, PDF_W, PDF_H); return { c, g };
+}
+function pdfBaslik(g, ust, alt, no, top) {
+  const f = getComputedStyle(document.body).fontFamily;
+  g.fillStyle = "#c2410c"; g.fillRect(0, 0, PDF_W, 6);
+  g.fillStyle = "#000"; g.textBaseline = "alphabetic"; g.textAlign = "left";
+  g.font = "700 22px " + f; g.fillText(ust, 36, 46, PDF_W - 200);
+  g.font = "600 14px " + f; g.fillStyle = "#333"; g.fillText(alt, 36, 68, PDF_W - 72);
+  g.textAlign = "right"; g.font = "500 12px " + f; g.fillStyle = "#555";
+  g.fillText(new Date().toLocaleDateString("tr-TR"), PDF_W - 36, 46);
+  g.fillText("KalipPro 3D · " + no + " / " + top, PDF_W - 36, PDF_H - 18);
+  g.textAlign = "left";
+  g.strokeStyle = "#999"; g.lineWidth = 1; g.beginPath(); g.moveTo(36, 80); g.lineTo(PDF_W - 36, 80); g.stroke();
+}
+function pdfKutu(g, x, y, w, etiket, deger, renk) {
+  const f = getComputedStyle(document.body).fontFamily;
+  g.fillStyle = "#f3f4f6"; g.fillRect(x, y, w, 46);
+  g.fillStyle = renk || "#c2410c"; g.fillRect(x, y, 4, 46);
+  g.fillStyle = "#555"; g.font = "600 11px " + f; g.fillText(etiket, x + 12, y + 17);
+  g.fillStyle = "#000"; g.font = "700 18px " + f; g.fillText(deger, x + 12, y + 38, w - 16);
+}
+function pdfCizim(g, c, x, y, w, h) {    // uzun cizim 1-3 seride bolunur (alt alta), yazilar okunur kalir
+  const [W, H] = c.boyut, f = getComputedStyle(document.body).fontFamily;
+  let n = 1, S = Math.min(w / W, h / H);
+  for (let k = 2; k <= 3; k++) { const s2 = Math.min(w / (W / k + W * 0.02), (h - (k - 1) * 10) / k / H); if (s2 > S * 1.15) { n = k; S = s2; } }
+  const parca = W / n, bh = H * S, ara = n > 1 ? (h - n * bh) / (n - 1) : 0;
+  const y0 = n > 1 ? y : y + (h - bh) / 2;
+  const [a, b, cc, d] = c.donusum;
+  for (let k = 0; k < n; k++) {
+    const sy = y0 + k * (bh + (n > 1 ? Math.min(ara, 14) : 0)), bas = Math.max(0, k * parca - W * 0.01), son = Math.min(W, (k + 1) * parca + W * 0.01);
+    const TX = x + (n > 1 ? 0 : (w - W * S) / 2) - bas * S, TY = sy, gen = (son - bas) * S;
+    const kx = x + (n > 1 ? 0 : (w - W * S) / 2);
+    g.save(); g.setTransform(PDF_O, 0, 0, PDF_O, 0, 0);
+    g.beginPath(); g.rect(kx, sy, gen, bh); g.clip();
+    cizimBoya(g, c, S, TX, TY, PDF_W, PDF_H, PDF_O, true, null, 8);
+    g.setTransform(PDF_O, 0, 0, PDF_O, 0, 0);
+    g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 11px " + f;
+    notlar.forEach((nt, i) => {
+      const di = dokumNo(nt.d);
+      if (c.dokum >= 0 && di >= 0 && di !== c.dokum) return;
+      if (c.kat && nt.k && nt.k !== c.kat) return;
+      const px = TX + ((nt.p[0] - b) / a) * S, py = TY + ((nt.p[1] - d) / cc) * S;
+      g.fillStyle = nt.b ? "#15803d" : "#e11d48"; g.strokeStyle = "#fff"; g.lineWidth = 2;
+      g.beginPath(); g.arc(px, py, 9, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = "#fff"; g.fillText(nt.b ? "✓" : String(i + 1), px, py + 0.5);
+    });
+    g.restore(); g.setTransform(PDF_O, 0, 0, PDF_O, 0, 0);
+    g.strokeStyle = "#bbb"; g.lineWidth = 1; g.strokeRect(kx, sy, gen, bh);
+    if (n > 1) { g.fillStyle = "#777"; g.font = "600 10px " + f; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText((k + 1) + "/" + n, kx + 3, sy + 11); }
+  }
+  g.textAlign = "left"; g.textBaseline = "alphabetic";
+}
+function pdfListe(g, v, x, y, w, altSinir) {           // PANOLAR / AKSESUARLAR, sigmazsa sutun sutun
+  const f = getComputedStyle(document.body).fontFamily;
+  const sat = [];
+  if (v.pano.length) { sat.push(["PANOLAR"]); for (const [k, n] of v.pano) sat.push([k, n]); }
+  if (v.aks.length) { sat.push(["AKSESUARLAR"]); for (const [k, n] of v.aks) sat.push([k, n]); }
+  if (!sat.length) return y;
+  let boy = 19, sut = 2;
+  const sigar = () => Math.ceil(sat.length / sut) * boy <= altSinir - y;
+  while (!sigar() && sut < 3) sut++;
+  while (!sigar() && boy > 11) boy--;
+  const sw = w / sut, satir = Math.ceil(sat.length / sut);
+  sat.forEach((s2, i) => {
+    const sx = x + Math.floor(i / satir) * sw, sy = y + (i % satir) * boy + boy * 0.75;
+    if (s2.length === 1) { g.fillStyle = "#c2410c"; g.font = "700 " + Math.round(boy * 0.62) + "px " + f; g.fillText(s2[0], sx, sy); return; }
+    g.fillStyle = "#000"; g.font = "700 " + Math.round(boy * 0.72) + "px " + f;
+    g.textAlign = "right"; g.fillText(String(s2[1]), sx + 38, sy); g.textAlign = "left";
+    g.font = "500 " + Math.round(boy * 0.72) + "px " + f; g.fillText(String(s2[0]), sx + 48, sy, sw - 54);
+  });
+  return y + satir * boy;
+}
+function pdfNotlar(g, liste, x, y, w, altSinir) {
+  if (!liste.length || y > altSinir - 30) return y;
+  const f = getComputedStyle(document.body).fontFamily;
+  g.fillStyle = "#c2410c"; g.font = "700 12px " + f; g.fillText("SAHA NOTLARI", x, y + 14); y += 22;
+  g.font = "500 12px " + f;
+  for (const [n, no] of liste) {
+    if (y > altSinir - 14) break;
+    g.fillStyle = n.b ? "#15803d" : "#e11d48"; g.fillText((n.b ? "✓ " : no + ") "), x, y + 12);
+    g.fillStyle = "#000"; g.fillText(n.m + "  [" + notYer(n) + " · " + tarihKisa(n.t) + "]", x + 24, y + 12, w - 24);
+    y += 17;
+  }
+  return y;
+}
+function dokumSayfasi(i, c, no, top) {
+  const { c: tv, g } = pdfSayfa(), d = M.meta.dokumler[i], kat = c ? c.kat : 0;
+  const coklu = (M.meta.katlar || []).length > 1;
+  pdfBaslik(g, d.ad + (c && coklu ? " · " + c.kat + ". kat" : ""), M.meta.proje || "", no, top);
+  const s2 = durumNo(i), t = M.takip[d.ad];
+  const kw = (PDF_W - 72 - 24) / 4;
+  pdfKutu(g, 36, 92, kw, "KALIP", d.m2 ? sayi(d.m2, 1) + " m²" : "—");
+  pdfKutu(g, 36 + (kw + 8), 92, kw, "BETON", d.m3 ? sayi(d.m3, 2) + " m³" : "—");
+  pdfKutu(g, 36 + 2 * (kw + 8), 92, kw, "DURUM", DURUMLAR[s2][0], DURUMLAR[s2][1]);
+  pdfKutu(g, 36 + 3 * (kw + 8), 92, kw, "TARİH", t && t.z[s2] ? new Date(t.z[s2]).toLocaleDateString("tr-TR") : "—", DURUMLAR[s2][1]);
+  let y = 150;
+  if (c) { pdfCizim(g, c, 36, y, PDF_W - 72, 430); y += 444; }
+  const v = listeVeri(i, kat);
+  const ns = notlar.map((n, j) => [n, j + 1]).filter(([n]) => dokumNo(n.d) === i && (!kat || !n.k || n.k === kat));
+  const notPay = ns.length ? Math.min(ns.length, 6) * 17 + 30 : 0;
+  y = pdfListe(g, v, 36, y, PDF_W - 72, PDF_H - 40 - notPay) + 10;
+  pdfNotlar(g, ns, 36, y, PDF_W - 72, PDF_H - 36);
+  return tv;
+}
+function ozetSayfasi(dl, top) {
+  const { c: tv, g } = pdfSayfa(), f = getComputedStyle(document.body).fontFamily;
+  pdfBaslik(g, M.meta.proje || "KalipPro", "Döküm özeti · " + dl.length + " döküm", 1, top);
+  const ds = dl.map((i) => M.meta.dokumler[i]);
+  const m2 = ds.reduce((a, d) => a + (d.m2 || 0), 0), m3 = ds.reduce((a, d) => a + (d.m3 || 0), 0);
+  const bitti = dl.reduce((a, i) => a + (durumNo(i) >= 2 ? M.meta.dokumler[i].m3 || 0 : 0), 0);
+  const kw = (PDF_W - 72 - 16) / 3;
+  pdfKutu(g, 36, 92, kw, "TOPLAM KALIP", sayi(m2, 1) + " m²");
+  pdfKutu(g, 36 + kw + 8, 92, kw, "TOPLAM BETON", sayi(m3, 1) + " m³");
+  pdfKutu(g, 36 + 2 * (kw + 8), 92, kw, "DÖKÜLDÜ", sayi(bitti, 1) + " m³ · %" + Math.round(100 * bitti / (m3 || 1)), "#15803d");
+  // cubuk
+  let x = 36; const bw = PDF_W - 72;
+  for (const s2 of [3, 2, 1, 0]) {
+    const v = dl.reduce((a, i) => a + (durumNo(i) === s2 ? M.meta.dokumler[i].m3 || M.meta.dokumler[i].m2 || 0 : 0), 0);
+    const tt = dl.reduce((a, i) => a + (M.meta.dokumler[i].m3 || M.meta.dokumler[i].m2 || 0), 0) || 1;
+    g.fillStyle = DURUMLAR[s2][1]; g.fillRect(x, 150, bw * v / tt, 14); x += bw * v / tt;
+  }
+  // tablo
+  let y = 190; const sx = [36, 250, 360, 470, 580];
+  g.font = "700 11px " + f; g.fillStyle = "#555";
+  ["DÖKÜM", "KALIP m²", "BETON m³", "DURUM", "TARİH"].forEach((b, k) => g.fillText(b, sx[k], y));
+  y += 8;
+  const boy = Math.min(20, Math.max(13, (PDF_H * 0.5) / (dl.length || 1)));
+  for (const i of dl) {
+    const d = M.meta.dokumler[i], s2 = durumNo(i), t = M.takip[d.ad];
+    g.strokeStyle = "#ddd"; g.beginPath(); g.moveTo(36, y); g.lineTo(PDF_W - 36, y); g.stroke();
+    y += boy; g.font = "600 " + Math.round(boy * 0.62) + "px " + f; g.fillStyle = "#000";
+    g.fillText(d.ad, sx[0], y - boy * 0.28, 205);
+    g.fillText(d.m2 ? sayi(d.m2, 1) : "—", sx[1], y - boy * 0.28);
+    g.fillText(d.m3 ? sayi(d.m3, 2) : "—", sx[2], y - boy * 0.28);
+    g.fillStyle = DURUMLAR[s2][1]; g.fillRect(sx[3], y - boy * 0.7, 8, boy * 0.5);
+    g.fillStyle = "#000"; g.fillText(DURUMLAR[s2][0], sx[3] + 12, y - boy * 0.28);
+    g.fillText(t && t.z[s2] ? new Date(t.z[s2]).toLocaleDateString("tr-TR") : "", sx[4], y - boy * 0.28);
+  }
+  // butun plan (varsa)
+  const plan = (M.cizimler || []).find((c) => !c.tur && c.dokum < 0);
+  if (plan && y < PDF_H - 260) pdfCizim(g, plan, 36, y + 16, PDF_W - 72, PDF_H - 50 - (y + 16));
+  return tv;
+}
+async function pdfYap(dl, ozet) {
+  $("liste").hidden = true;
+  const isler = [];
+  if (ozet) isler.push(() => ozetSayfasi(dl, 0));
+  for (const i of dl) {
+    const cl = pdfCizimleri(i);
+    if (!cl.length) isler.push((no, top) => dokumSayfasi(i, null, no, top));
+    for (const c of cl) isler.push((no, top) => dokumSayfasi(i, c, no, top));
+  }
+  const top = isler.length, sayfalar = [];
+  try {
+    for (let k = 0; k < top; k++) {
+      durum("PDF hazırlanıyor… " + (k + 1) + " / " + top);
+      await new Promise((r2) => setTimeout(r2, 16));
+      const tv = k === 0 && ozet ? ozetSayfasi(dl, top) : isler[k](k + 1, top);
+      const u = tv.toDataURL("image/jpeg", 0.8), ikili = atob(u.slice(u.indexOf(",") + 1));
+      const b = new Uint8Array(ikili.length); for (let j = 0; j < b.length; j++) b[j] = ikili.charCodeAt(j);
+      sayfalar.push({ jpeg: b, w: tv.width, h: tv.height });
+    }
+  } catch (e) { durum("PDF yapılamadı: " + e.message); setTimeout(() => durum(""), 3000); return; }
+  const pdf = pdfBaytlari(sayfalar);
+  const ad = ((M.meta.proje || "KalipPro") + (dl.length === 1 ? " " + M.meta.dokumler[dl[0]].ad : " dokumler")).replace(/[\\/:*?"<>|]/g, "_") + ".pdf";
+  durum("");
+  pdfGonder(pdf, ad);
+}
+function pdfBaytlari(sayfalar) {         // en sade PDF 1.4: her sayfa bir JPEG
+  const kod = new TextEncoder(), par = [], yer = [];
+  let uz = 0;
+  const yaz = (x) => { const b = typeof x === "string" ? kod.encode(x) : x; par.push(b); uz += b.length; };
+  const nesne = (id, f) => { yer[id] = uz; yaz(id + " 0 obj\n"); f(); yaz("\nendobj\n"); };
+  const PW = 595.28, PH = 841.89, n = sayfalar.length;
+  yaz("%PDF-1.4\n%âãÏÓ\n");
+  nesne(1, () => yaz("<< /Type /Catalog /Pages 2 0 R >>"));
+  nesne(2, () => yaz("<< /Type /Pages /Kids [" + sayfalar.map((_, i) => (3 + i * 3) + " 0 R").join(" ") + "] /Count " + n + " >>"));
+  sayfalar.forEach((sf, i) => {
+    const p2 = 3 + i * 3;
+    nesne(p2, () => yaz("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /XObject << /I" + i + " " + (p2 + 2) + " 0 R >> >> /Contents " + (p2 + 1) + " 0 R >>"));
+    const ic = "q " + PW + " 0 0 " + PH + " 0 0 cm /I" + i + " Do Q";
+    nesne(p2 + 1, () => yaz("<< /Length " + ic.length + " >>\nstream\n" + ic + "\nendstream"));
+    nesne(p2 + 2, () => {
+      yaz("<< /Type /XObject /Subtype /Image /Width " + sf.w + " /Height " + sf.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + sf.jpeg.length + " >>\nstream\n");
+      yaz(sf.jpeg); yaz("\nendstream");
+    });
+  });
+  const xref = uz, toplam = 3 + n * 3;
+  let t = "xref\n0 " + toplam + "\n0000000000 65535 f \n";
+  for (let i = 1; i < toplam; i++) t += String(yer[i]).padStart(10, "0") + " 00000 n \n";
+  yaz(t + "trailer\n<< /Size " + toplam + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  const out = new Uint8Array(uz); let o = 0; for (const b of par) { out.set(b, o); o += b.length; }
+  return out;
+}
+async function pdfGonder(pdf, ad) {
+  if (uygulama) {                      // uygulamaya parca parca (base64), Android paylasim ekrani acar
+    let ikili = ""; for (let i = 0; i < pdf.length; i += 32768) ikili += String.fromCharCode.apply(null, pdf.subarray(i, i + 32768));
+    const b64 = btoa(ikili);
+    window.KalipApp.postMessage("pdf-bas:" + ad);
+    for (let i = 0; i < b64.length; i += 512 * 1024) window.KalipApp.postMessage("pdf-parca:" + b64.slice(i, i + 512 * 1024));
+    window.KalipApp.postMessage("pdf-bitti");
+    return;
+  }
+  const dosya = new File([pdf], ad, { type: "application/pdf" });
+  try { if (navigator.canShare && navigator.canShare({ files: [dosya] })) { await navigator.share({ files: [dosya], title: ad }); return; } } catch (_) { /* yok */ }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = ad; document.body.append(a); a.click(); a.remove();
 }
 
 // ---- ekran acik kalsin (uygulamada; sahada model bakarken ekran kararmasin) ----
@@ -1680,6 +1939,7 @@ $("liste-kapat").addEventListener("click", () => { $("liste").hidden = true; });
 $("bul-kapat").addEventListener("click", bulKapat);
 $("paylas").addEventListener("click", paylas);
 $("takip-ac").addEventListener("click", takipAc);
+$("pdf-ac").addEventListener("click", pdfSec);
 $("notlar-ac").addEventListener("click", notlarAc);
 $("ekran-acik").addEventListener("click", (e) => {
   gor.ekranAcik = !gor.ekranAcik; e.currentTarget.setAttribute("aria-pressed", String(gor.ekranAcik));
