@@ -185,6 +185,21 @@ select {
 .olcum .kucuk { color: var(--soluk); font-size: 12.5px; }
 #anahtar { position: absolute; inset: 60px max(8px, env(safe-area-inset-right, 0px)) auto auto; width: 170px; height: 140px; background: var(--panel); border: 2px solid var(--cizgi); border-radius: 10px; box-shadow: 0 2px 10px rgb(0 0 0 / .18); }
 #anahtar.buyuk { width: min(330px, calc(100% - 16px)); }
+#gecis-nav .yazi { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.gecis-alt {
+  position: absolute; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  background: var(--panel); border: 2px solid var(--cizgi); border-radius: 10px; padding: 8px; display: grid; gap: 6px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / .15);
+}
+#sahne:has(#gecis-alt:not([hidden])) .olcum { bottom: 238px !important; }
+.gecis-dug .dugme:disabled { opacity: .4; }
+.gecis-alt[hidden] { display: none; }
+.gecis-bilgi { display: flex; align-items: flex-start; gap: 8px; font: 600 15px var(--font-govde); min-height: 42px; max-height: 88px; overflow-y: auto; touch-action: pan-y; }
+.gecis-bilgi small { display: block; color: var(--soluk); font: 500 13.5px var(--font-etiket); }
+.gecis-bilgi > span { min-width: 0; overflow-wrap: anywhere; }
+.gecis-no { flex: none; min-width: 30px; height: 30px; box-sizing: border-box; padding: 0 5px; border-radius: 8px; border: 1.5px solid #000; display: inline-flex; align-items: center; justify-content: center; font: 700 15px var(--font-etiket); }
+.gecis-dug { display: flex; gap: 6px; }
+.gecis-dug .dugme { flex: 1 1 0; min-width: 0; padding: 6px 4px; }
 input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 @media (max-width: 420px) { .ipucu { display: none; } }
 </style>
@@ -203,6 +218,25 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
       <span class="yazi" id="cephe-ad"></span>
       <button class="dugme" id="cephe-sonraki" type="button" aria-label="Sonraki duvar">▶</button>
       <button class="dugme" id="cephe-kapat" type="button" aria-label="Görünüşü kapat">✕</button>
+    </div>
+    <div class="ust-cip" id="gecis-nav" hidden>
+      <button class="dugme" id="gecis-onceki" type="button" aria-label="Önceki geçiş">◀</button>
+      <span class="yazi" id="gecis-ad"></span>
+      <button class="dugme" id="gecis-sonraki" type="button" aria-label="Sonraki geçiş">▶</button>
+      <button class="dugme" id="gecis-kapat" type="button" aria-label="Döküm geçişini kapat">✕</button>
+    </div>
+    <div class="gecis-alt" id="gecis-alt" hidden>
+      <div class="gecis-bilgi" id="gecis-bilgi"></div>
+      <div class="gecis-dug">
+        <button class="dugme" id="gecis-eski" type="button">Eski yerine bak</button>
+        <button class="dugme" id="gecis-yeni" type="button">Yeni yerine bak</button>
+      </div>
+      <div class="gecis-dug">
+        <button class="dugme" id="tasima-geri" type="button">◀ Taşıma</button>
+        <button class="dugme" id="tasima-hepsi" type="button">Hepsi</button>
+        <button class="dugme" id="tasima-liste" type="button">Liste</button>
+        <button class="dugme" id="tasima-ileri" type="button">Taşıma ▶</button>
+      </div>
     </div>
     <canvas id="anahtar" aria-label="Bakış yönü planı" hidden></canvas>
     <div id="buyutec" aria-hidden="true" hidden></div>
@@ -225,6 +259,7 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; poin
       <button class="karo" id="pdf-ac" type="button"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13h7M9 17h5"/></svg><b>PDF gönder</b></button>
       <button class="karo" id="paylas" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><b>Ekran resmi</b></button>
       <button class="karo" id="cephe-ac" type="button" hidden><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M3 12h18M9 5v14M15 5v14"/></svg><b>Görünüşler</b></button>
+      <button class="karo" id="gecis-ac" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6"/><rect x="14" y="14" width="7" height="6"/><path d="M13 7h5v4M15.5 8.5L18 11l2.5-2.5"/></svg><b>Döküm geçişi</b></button>
     </div>
     <div class="satir">
       <label class="dugme ana" for="dosya" id="dosya-dugme">Dosya Aç</label>
@@ -280,6 +315,7 @@ let kam3d = null;                              // 2D'ye gecmeden onceki 3D bakis
 // 2D cizim: ekran = svg * s + (tx, ty); svg -> plan mm: x = a*sx + b, y = c*sy + d
 let cz = { acik: false, c: null, s: 1, tx: 0, ty: 0, kat3d: 0 };
 let secili = null;       // parca no
+let gc = null;           // acik dokum gecisi: {no, g, odak, tas: parca -> tasima}
 let ciz_iste = true;
 
 // ---- alt serit: menu ac / kapa, gizle / goster ----
@@ -392,7 +428,7 @@ function denetle() {
 }
 tuval.addEventListener("webglcontextlost", (e) => { e.preventDefault(); });
 tuval.addEventListener("webglcontextrestored", () => {
-  glHazirla(); yenilendi = true; vao = null; ibSecim = ibSecimKenar = null; secimSay = 0; ibBul = ibBulKenar = null; bulSay = 0;
+  glHazirla(); yenilendi = true; vao = null; ibSecim = ibSecimKenar = null; secimSay = 0; ibBul = ibBulKenar = null; bulSay = 0; ibGecis = null; if (gc) gc.tampon = "";
   if (M) modelYukle(M);
   ciz_iste = true; setTimeout(denetle, 400);
 });
@@ -516,14 +552,21 @@ function sigdir() {
   let uz = 1000;
   for (let k = 0; k < 8; k++) {
     const v = [0, 1, 2].map((x) => ((k >> x) & 1 ? 1 : -1) * (hi[x] - lo[x]) / 2);
-    uz = Math.max(uz, Math.abs(nokta(v, r)) / (t * en) - nokta(v, f), Math.abs(nokta(v, u)) / (t * 0.84) - nokta(v, f));
+    uz = Math.max(uz, Math.abs(nokta(v, r)) / (t * en) - nokta(v, f), Math.abs(nokta(v, u)) / (t * (gc ? 0.62 : 0.84)) - nokta(v, f));
   }
   kam.uzak = uz * 1.04;
+  if (gc) gecisOrtala();
   ciz_iste = true;
 }
 
 function* gorunenGruplar(betonDahil) {
   for (const g of M.meta.gruplar) {
+    if (gc) {                           // dokum gecisi: iki dokumun yalniz panolari
+      if (g.dokum !== gc.g.once && g.dokum !== gc.g.sonra) continue;
+      if (gor.kat > 0 && (g.kat || 1) !== gor.kat) continue;
+      if (g.katman === "Pano" || (g.katman === "Beton" && betonDahil && gor.katman.has("Beton"))) yield g;
+      continue;
+    }
     if (gor.dokum >= 0 && g.dokum !== gor.dokum) continue;
     if (gor.kat > 0 && (g.kat || 1) !== gor.kat) continue;
     if (!gor.katman.has(g.katman)) continue;
@@ -576,7 +619,8 @@ function gecis(matris) {
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibYuz);
   const boya = gor.durumRenk && M.takipVar;
-  for (const g of gorunenGruplar(false)) {
+  if (gc) gecisYuzleri();
+  else for (const g of gorunenGruplar(false)) {
     if (boya) gl.uniform4fv(loc.boya, BOYA[durumNo(g.dokum)]);
     gl.drawElements(gl.TRIANGLES, g.say * 6, gl.UNSIGNED_INT, g.bas * 24);
   }
@@ -587,6 +631,13 @@ function gecis(matris) {
     gl.uniform1f(loc.tekMi, 1); gl.uniform4f(loc.tek, 0, 0, 0, (gun ? 0.8 : 0.45) * Math.min(1, (gun ? 40000 : 25000) / kam.uzak));
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibKenar);
     for (const g of gorunenGruplar(true)) if (g.kSay) gl.drawElements(gl.LINES, g.kSay * 8, gl.UNSIGNED_INT, g.kBas * 32);
+  }
+  if (gc && gc.odak != null && gc.aralik[gc.odak][1]) {   // secili tasima onundeki panonun arkasindan da secilir
+    const [bas, say] = gc.aralik[gc.odak], r = gc.g.tasimalar[gc.odak].renk;
+    gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+    gl.uniform1f(loc.tekMi, 1); gl.uniform4f(loc.tek, r[0] / 255, r[1] / 255, r[2] / 255, 0.22);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibGecis); gl.drawElements(gl.TRIANGLES, say, gl.UNSIGNED_INT, bas * 4);
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
   }
   if (ibBul && bulSay) {
     gl.uniform1f(loc.tekMi, 1); gl.uniform4f(loc.tek, 1, 0.48, 0, 0.6);
@@ -626,6 +677,7 @@ function ustCiz() {
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
   igneCiz(g);
+  gecisUst(g);
   if (bt) buyutecUst(g);
   if (!olc.acik || !olc.a) return;
   const A = ekrana(olc.a), B = olc.b ? ekrana(olc.b) : null;
@@ -764,6 +816,7 @@ function sec(px, py) {
   if (cz.acik) { czSec(px, py); return; }
   const h = isabet(px, py);
   sonNokta = h ? h.nokta : null;
+  if (gc) { gecisDokun(h ? M.parca[h.dortgen] : YOK); return; }
   let i = h ? h.dortgen : -1;
   if (i >= 0 && M.parca[i] === YOK) i = -1;
   secimYap(i >= 0 ? M.parca[i] : null, i);
@@ -919,7 +972,7 @@ function yakinlas(f, px, py) {        // parmaklarin ortasindaki nokta sabit
   kam.uzak = yeni; ciz_iste = true;
 }
 function gorunenKutu() {              // gorunen modelin kutusu (secim degisince yenilenir)
-  const anahtar = [gor.dokum, gor.kat, [...gor.katman].join()].join("|");
+  const anahtar = [gc ? "g" + gc.no : "", gor.dokum, gor.kat, [...gor.katman].join()].join("|");
   if (M.gk && M.gk.anahtar === anahtar) return M.gk;
   const lo = [1e12, 1e12, 1e12], hi = [-1e12, -1e12, -1e12];
   for (const g of gorunenGruplar(true)) for (let x = 0; x < 3; x++) { lo[x] = Math.min(lo[x], g.lo[x]); hi[x] = Math.max(hi[x], g.hi[x]); }
@@ -1341,7 +1394,7 @@ function takipAc() {
     ad.setAttribute("aria-label", d.ad + " göster");
     const bilgi = document.createElement("small");
     bilgi.textContent = [d.m2 ? sayi(d.m2, 1) + " m²" : "", d.m3 ? sayi(d.m3, 1) + " m³" : "", t && t.z[s] ? tarihKisa(t.z[s]) : ""].filter(Boolean).join(" · ");
-    ad.onclick = () => { $("liste").hidden = true; gor.dokum = i; $("dokum").value = String(i); secimYap(null); ozetYaz(); if (cz.cephe != null) cepheKapat(); if (cz.acik) cizimGoster(); else sigdir(); };
+    ad.onclick = () => { $("liste").hidden = true; gecisKapat(); gor.dokum = i; $("dokum").value = String(i); secimYap(null); ozetYaz(); if (cz.cephe != null) cepheKapat(); if (cz.acik) cizimGoster(); else sigdir(); };
     u.append(ad, bilgi);
     const seg = document.createElement("div"); seg.className = "durum-seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", d.ad + " durumu");
     DURUMLAR.forEach(([dad, renk], k) => {
@@ -1452,7 +1505,7 @@ function notlarAc() {
   $("liste").hidden = false;
 }
 function notGit(n) {
-  $("liste").hidden = true;
+  $("liste").hidden = true; gecisKapat();
   const di = dokumNo(n.d);
   if (cz.acik && cz.cephe == null) {
     if (di >= 0 && gor.dokum !== di && gor.dokum >= 0) { gor.dokum = di; $("dokum").value = String(di); ozetYaz(); }
@@ -1472,7 +1525,7 @@ function notGit(n) {
 }
 function igneCiz(g) {
   igneYerleri = [];
-  if (!M || !notlar.length || (cz.acik && (!cz.c || cz.c.tur))) return;
+  if (!M || gc || !notlar.length || (cz.acik && (!cz.c || cz.c.tur))) return;
   g.font = "700 14px " + getComputedStyle(document.body).fontFamily; g.textAlign = "center"; g.textBaseline = "middle";
   notlar.forEach((n, i) => {
     let P = null;
@@ -1812,6 +1865,7 @@ function ekranBildir() { if (uygulama) window.KalipApp.postMessage("ekran:" + (g
 // ---- parca bul: ayni koddaki (ya da turdeki) butun parcalar turuncu ----
 function bulBaslat(tur, deger, sessiz) {
   if (!M) return;
+  gecisKapat();
   const P = M.meta.parcalar.length, idler = new Set();
   if (tur === "kod") M.meta.parcalar.forEach((p, i) => { if ((p.k || p.a) === deger && kapsamda(p.d, p.kat)) idler.add(i); });
   const yuz = [], kenar = [], lo = [1e12, 1e12, 1e12], hi = [-1e12, -1e12, -1e12];
@@ -1844,6 +1898,195 @@ function bulBaslat(tur, deger, sessiz) {
   ciz_iste = true;
 }
 function bulKapat() { bul = null; bulSay = bulKenarSay = 0; $("bul").hidden = true; ciz_iste = true; }
+// ---- dokum gecisi (masaustu 3D "Dokum gecisi"): sokulen pano sonraki dokumde
+// nereye gidiyor; eski ve yeni yer birlikte, ayni kaldirma ayni renk ----
+const rgbYaz = (r) => "rgb(" + r.join(",") + ")";
+const rgbUstu = (r) => (r[0] * 0.3 + r[1] * 0.59 + r[2] * 0.11 > 140 ? "#000" : "#fff");
+const dokumAdi = (i) => (M.meta.dokumler[i] || {}).ad || "";
+function gecisAc(n) {
+  if (!M) return;
+  const l = M.meta.gecisler;
+  if (!l || !l.length) {
+    menuAc(false);
+    durum(l ? "Geçiş için panosu olan en az iki döküm gerekir." : "Bu dosyada döküm geçişi yok. Projeyi güncel KalipPro ile yeniden aktarın.");
+    setTimeout(() => durum(""), 3500); return;
+  }
+  if (n == null) {
+    n = l.findIndex((g) => g.sonra === gor.dokum);
+    if (n < 0) n = Math.max(0, l.findIndex((g) => g.once === gor.dokum));
+  }
+  n = (n + l.length) % l.length;
+  if (cz.acik) {                       // 2D / gorunus acikken 3D'ye doner
+    cz.acik = false; cz.c = null; gor.kat = cz.kat3d;
+    $("plan").setAttribute("aria-pressed", "false"); cizimGoster();
+  }
+  bulKapat(); secimYap(null); olc.a = olc.b = null; olcumYaz();
+  const tas = new Map();
+  l[n].tasimalar.forEach((t, i) => { for (const p of t.k) tas.set(p, i); for (const p of t.h) tas.set(p, i); });
+  gc = { no: n, g: l[n], odak: null, tas, tampon: "" };
+  gor.dokum = l[n].sonra; $("dokum").value = String(gor.dokum); ozetYaz(); katIsaretle();
+  menuAc(false); $("liste").hidden = true;
+  $("gecis-ad").textContent = dokumAdi(l[n].once) + " → " + dokumAdi(l[n].sonra);
+  $("gecis-nav").hidden = false; $("gecis-alt").hidden = false;
+  gecisYaz(); sigdir();
+}
+function gecisKapat() {
+  if (!gc) return;
+  gc = null; $("gecis-nav").hidden = true; $("gecis-alt").hidden = true; ciz_iste = true;
+}
+function tasimaKutu(t) {
+  const no = document.createElement("span"); no.className = "gecis-no";
+  no.style.background = rgbYaz(t.renk); no.style.color = rgbUstu(t.renk);
+  no.textContent = t.k.length && t.h.length ? t.ad : (t.k.length || t.h.length); return no;
+}
+function tasimaMetni(t) {              // {ust, alt}: nereden-nereye, parcalar + agirlik
+  const say = new Map();
+  for (const i of t.k.length ? t.k : t.h) { const p = M.meta.parcalar[i], k = p.k || p.a; say.set(k, (say.get(k) || 0) + 1); }
+  const kod = [...say].map(([k, n]) => n + " × " + k).join(", ");
+  const depo = !(t.k.length && t.h.length);
+  return { ust: depo ? t.yazi : t.yazi.replace(/^\S+\s+/, "").replace(/\s+/g, " "), alt: kod + (t.kg ? " · " + sayi(t.kg, 0) + " kg" : "") };
+}
+function gecisYaz() {
+  const k = $("gecis-bilgi"), y = document.createElement("span"), s = document.createElement("small");
+  k.replaceChildren();
+  if (gc.odak == null) {
+    y.append(document.createTextNode(gc.g.ozet));
+    s.textContent = "Aynı renk aynı kaldırma. Panoya dokunun ya da taşımaları sırayla gezin."; y.append(s); k.append(y);
+  } else {
+    const t = gc.g.tasimalar[gc.odak], m = tasimaMetni(t);
+    y.append(document.createTextNode(m.ust)); s.textContent = m.alt; y.append(s); k.append(tasimaKutu(t), y);
+  }
+  $("tasima-hepsi").disabled = gc.odak == null;
+  $("gecis-eski").disabled = !gecisParcalari("k").length; $("gecis-yeni").disabled = !gecisParcalari("h").length;
+}
+function gecisParcalari(alan) { return gc.odak == null ? gc.g.tasimalar.flatMap((t) => t[alan]) : gc.g.tasimalar[gc.odak][alan]; }
+function gecisBak(alan) {              // uzak dokumlerde pano kucuk kalir: eski / yeni yere yaklas
+  gecisHazirla();
+  const v = gecisParcalari(alan).map((p) => gc.tepe.get(p)).filter(Boolean); if (!v.length) return;
+  const lo = [0, 1, 2].map((x) => Math.min(...v.map((q) => q[x]))), hi = [0, 1, 2].map((x) => Math.max(...v.map((q) => q[x])));
+  kam.hedef = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2 - 1500];
+  const en = Math.max(0.3, tuval.clientWidth / Math.max(1, tuval.clientHeight));
+  kam.uzak = sinirla((Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) / 2 + 2200) / Math.tan(kam.fov / 2) / Math.min(1, en));
+  gecisOrtala(); ciz_iste = true;
+}
+function gecisOrtala() {               // model ust cubuk ile alt kutu arasindaki bosluga
+  const { u } = eksenler(), px = ($("gecis-alt").offsetHeight + 60 - 50) / 2;
+  kam.hedef = eksen3(kam.hedef, u, -px * 2 * kam.uzak * tan() / Math.max(1, tuval.clientHeight));
+}
+function tasimaSec(n) { if (!gc) return; gc.odak = n; gc.tampon = ""; gecisYaz(); ciz_iste = true; }
+function tasimaAdim(yon) {
+  const N = gc.g.tasimalar.length; if (!N) return;
+  tasimaSec(gc.odak == null ? (yon > 0 ? 0 : N - 1) : (gc.odak + yon + N) % N);
+}
+function gecisDokun(parca) {           // ikinci dokunus ya da bosluk hepsini acar
+  const n = gc.tas.get(parca);
+  tasimaSec(n === undefined || n === gc.odak ? null : n);
+}
+let ibGecis = null;
+function gecisHazirla() {              // yuzler tasima tasima; parca tepeleri (cizgi / numara)
+  const anahtar = "k" + gor.kat;
+  if (gc.tampon === anahtar) return;
+  gc.tampon = anahtar;
+  const T = gc.g.tasimalar.length, kova = Array.from({ length: T + 1 }, () => []), kutu = new Map();
+  for (const g of gorunenGruplar(false)) for (let i = g.bas; i < g.bas + g.say; i++) {
+    const p = M.parca[i], n = gc.tas.get(p), b = i * 4;
+    kova[n === undefined ? T : n].push(b, b + 1, b + 2, b, b + 2, b + 3);
+    if (n === undefined) continue;
+    let q = kutu.get(p); if (!q) kutu.set(p, (q = [65535, 65535, 0, 0, 0]));
+    for (let t = i * 12; t < i * 12 + 12; t += 3) {
+      const x = M.Q[t], y = M.Q[t + 1], z = M.Q[t + 2];
+      if (x < q[0]) q[0] = x; if (y < q[1]) q[1] = y; if (x > q[2]) q[2] = x; if (y > q[3]) q[3] = y; if (z > q[4]) q[4] = z;
+    }
+  }
+  gc.aralik = []; let say = 0;
+  for (const v of kova) { gc.aralik.push([say, v.length]); say += v.length; }
+  const hepsi = new Uint32Array(say); let o = 0;
+  for (const v of kova) { hepsi.set(v, o); o += v.length; }
+  ibGecis = ibGecis || gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibGecis); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, hepsi, gl.DYNAMIC_DRAW);
+  const s = M.olcek, d = (v, x) => (v / 65535 - 0.5) * s[x];
+  gc.tepe = new Map([...kutu].map(([p, q]) => [p, [d((q[0] + q[2]) / 2, 0), d((q[1] + q[3]) / 2, 1), d(q[4], 2) + 200]]));
+}
+function gecisYuzleri() {
+  gecisHazirla();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibGecis);
+  const sonuk = gor.tema === "gece" ? [0.2, 0.21, 0.23, 0.9] : [0.86, 0.87, 0.88, 0.9];
+  gc.aralik.forEach(([bas, say], n) => {
+    if (!say) return;
+    const t = gc.g.tasimalar[n];
+    const c = t && (gc.odak == null || gc.odak === n) ? [...t.renk.map((v) => v / 255), 0.82] : sonuk;
+    gl.uniform4fv(loc.boya, c); gl.drawElements(gl.TRIANGLES, say, gl.UNSIGNED_INT, bas * 4);
+  });
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibYuz);
+}
+function gecisUst(g) {                 // numaralar, eski -> yeni oklar, dokum adlari
+  if (!gc || !gc.tepe || !sonMVP) return;
+  const ort = (l) => {
+    const v = l.map((p) => gc.tepe.get(p)).filter(Boolean); if (!v.length) return null;
+    return [0, 1].map((x) => v.reduce((t, q) => t + q[x], 0) / v.length).concat(Math.max(...v.map((q) => q[2])));
+  };
+  const yaziTipi = getComputedStyle(document.body).fontFamily, ciftler = [];
+  gc.g.tasimalar.forEach((t, n) => {
+    if ((gc.odak != null && gc.odak !== n) || !t.k.length || !t.h.length) return;
+    if (gc.odak == null || t.k.length !== t.h.length) ciftler.push([ort(t.k), ort(t.h), t.ad, t.renk]);
+    else t.k.forEach((p, i) => ciftler.push([gc.tepe.get(p) || null, gc.tepe.get(t.h[i]) || null, String(i + 1), t.renk]));
+  });
+  g.lineCap = "round"; g.lineJoin = "round"; g.textAlign = "center"; g.textBaseline = "middle";
+  const uclar = [];
+  for (const [a, b, ad, renk] of ciftler) {
+    const A = a && ekrana(a), B = b && ekrana(b);
+    if (A && B) {
+      const u = Math.hypot(B[0] - A[0], B[1] - A[1]);
+      if (u > 34) {                    // ok ucu numara kutusunun disinda
+        const dx = (B[0] - A[0]) / u, dy = (B[1] - A[1]) / u, x = B[0] - dx * 15, y = B[1] - dy * 15;
+        const yol = () => { g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(x, y); g.moveTo(x - dx * 11 - dy * 7, y - dy * 11 + dx * 7); g.lineTo(x, y); g.lineTo(x - dx * 11 + dy * 7, y - dy * 11 - dx * 7); g.stroke(); };
+        g.strokeStyle = "rgba(0,0,0,.6)"; g.lineWidth = 5; yol(); g.strokeStyle = rgbYaz(renk); g.lineWidth = 3; yol();
+      }
+    }
+    if (A) uclar.push([A, ad, renk]); if (B) uclar.push([B, ad, renk]);
+  }
+  g.font = "700 13px " + yaziTipi;
+  for (const [P, ad, renk] of uclar) {
+    const w = Math.max(22, g.measureText(ad).width + 10);
+    g.fillStyle = rgbYaz(renk); g.strokeStyle = "#000"; g.lineWidth = 1.5;
+    g.beginPath(); g.rect(P[0] - w / 2, P[1] - 11, w, 22); g.fill(); g.stroke();
+    g.fillStyle = rgbUstu(renk); g.fillText(ad, P[0], P[1] + 1);
+  }
+  g.font = "700 14px " + yaziTipi;
+  for (const [ust, dn, alan] of [["ESKİ YERİ", gc.g.once, "k"], ["YENİ YERİ", gc.g.sonra, "h"]]) {
+    const o = ort(gc.g.tasimalar.flatMap((t) => t[alan])); if (!o) continue;
+    const P = ekrana(o); if (!P) continue;
+    // numaralarin en usttekinden de yukarida
+    for (const t of gc.g.tasimalar) for (const p of t[alan]) { const q = gc.tepe.get(p), Q = q && ekrana(q); if (Q && Math.abs(Q[0] - P[0]) < 110) P[1] = Math.min(P[1], Q[1]); }
+    P[1] = Math.max(P[1] - 34, 70);
+    const y = ust + ": " + dokumAdi(dn), w = g.measureText(y).width + 14;
+    const x = Math.min(Math.max(P[0], w / 2 + 4), tuval.clientWidth - w / 2 - 4);
+    g.fillStyle = alan === "k" ? "#3a3f45" : "#14532d"; g.fillRect(x - w / 2, P[1] - 13, w, 26);
+    g.fillStyle = "#fff"; g.fillText(y, x, P[1] + 1);
+  }
+}
+function gecisListe() {
+  if (!gc) return;
+  sonlarGosterilen = false;
+  $("liste-baslik").textContent = $("gecis-ad").textContent;
+  const g = $("liste-govde"); g.replaceChildren();
+  const oz = document.createElement("div"); oz.className = "takip-yazi"; oz.textContent = gc.g.ozet; g.append(oz);
+  gc.g.tasimalar.forEach((t, n) => {
+    const m = tasimaMetni(t), sat = document.createElement("div"); sat.className = "liste-satir";
+    const b = document.createElement("button"); b.type = "button"; b.className = "not-sat"; b.textContent = m.ust;
+    const s = document.createElement("small"); s.textContent = m.alt; b.append(s);
+    b.onclick = () => { $("liste").hidden = true; tasimaSec(n); };
+    sat.append(tasimaKutu(t), b); g.append(sat);
+  });
+  const ps = document.createElement("div"); ps.className = "satir"; ps.style.marginTop = "10px";
+  const pb = document.createElement("button"); pb.type = "button"; pb.className = "dugme ana"; pb.textContent = "Listeyi WhatsApp'a gönder";
+  pb.onclick = () => {
+    const sat = [baslikSatiri(), "Döküm geçişi: " + $("gecis-ad").textContent, gc.g.ozet, ""];
+    for (const t of gc.g.tasimalar) { const m = tasimaMetni(t); sat.push((t.k.length && t.h.length ? t.ad + ") " : "") + m.ust, "    " + m.alt); }
+    metinPaylas(sat.join("\n"));
+  };
+  ps.append(pb); g.append(ps);
+  $("liste").hidden = false; $("liste").scrollTop = 0;
+}
 // ---- on / arka gorunusler (masaustu 4 ekranin 3. ve 4. ekrani), duvar duvar ----
 function cepheler() {
   const t = (M.cizimler || []).filter((c) => c.tur === "cephe");
@@ -1853,6 +2096,7 @@ function cepheler() {
 function cepheAc(i) {
   const l = cepheler();
   if (!l.length) { durum("Bu dökümün görünüşü yok."); setTimeout(() => durum(""), 1800); return; }
+  gecisKapat();
   if (gor.dokum < 0) { gor.dokum = l[0].dokum; $("dokum").value = String(gor.dokum); ozetYaz(); }
   if (i == null) {                     // 2D plandaysa ekranin ortasina en yakin duvar
     i = 0;
@@ -1943,7 +2187,7 @@ async function paylas() {
   g.fillStyle = gun ? "#ffffff" : "#1b2026"; g.fillRect(0, 0, W, H + bas);
   g.drawImage(kay, 0, bas); g.drawImage($("ust"), 0, bas, W, H);
   const d = gor.dokum >= 0 ? (M.meta.dokumler[gor.dokum] || {}).ad : "Tüm dökümler";
-  const ust = [M.meta.proje, d + (gor.kat ? " · " + gor.kat + ". kat" : ""), cz.cephe != null ? $("cephe-ad").textContent : ""].filter(Boolean).join(" · ");
+  const ust = [M.meta.proje, d + (gor.kat ? " · " + gor.kat + ". kat" : ""), cz.cephe != null ? $("cephe-ad").textContent : "", gc ? "Döküm geçişi " + $("gecis-ad").textContent : ""].filter(Boolean).join(" · ");
   g.fillStyle = gun ? "#000" : "#fff"; g.font = "700 " + Math.round(16 * o) + "px sans-serif"; g.textBaseline = "middle";
   g.fillText(ust, 10 * o, bas / 2, W - 20 * o);
   if (olc.b && !$("olcum").hidden) {
@@ -2033,12 +2277,20 @@ function paneliKur() {
   }
 }
 $("dokum").addEventListener("change", (e) => {
-  gor.dokum = Number(e.target.value); secimYap(null); ozetYaz();
+  const dn = Number(e.target.value);
+  if (gc) {                            // o dokume gelen (yoksa ondan giden) gecis
+    const l = M.meta.gecisler; let n = l.findIndex((g) => g.sonra === dn);
+    if (n < 0) n = l.findIndex((g) => g.once === dn);
+    if (n >= 0) { gecisAc(n); return; }
+    gecisKapat();
+  }
+  gor.dokum = dn; secimYap(null); ozetYaz();
   if (cz.cephe != null) { cepheAc(); return; }
   if (cz.acik) cizimGoster(); else sigdir();
   if (bul) bulBaslat(bul.tur, bul.deger, true);
 });
 $("plan").addEventListener("click", (e) => {
+  gecisKapat();
   if (M && (M.cizimler || []).length) {          // masaustu 1. / 2. kat cizimleri
     cz.acik = !cz.acik; cz.cephe = null; $("cephe-nav").hidden = true; $("anahtar").hidden = true;
     if (cz.acik) cz.kat3d = gor.kat; else { gor.kat = cz.kat3d; katIsaretle(); }
@@ -2073,6 +2325,16 @@ $("ekran-acik").addEventListener("click", (e) => {
   depo.yaz("ekranAcik", gor.ekranAcik); ekranBildir();
 });
 $("cephe-ac").addEventListener("click", () => cepheAc());
+$("gecis-ac").addEventListener("click", () => gecisAc());
+$("gecis-onceki").addEventListener("click", () => gecisAc(gc.no - 1));
+$("gecis-sonraki").addEventListener("click", () => gecisAc(gc.no + 1));
+$("gecis-kapat").addEventListener("click", () => { gecisKapat(); sigdir(); });
+$("gecis-eski").addEventListener("click", () => gecisBak("k"));
+$("gecis-yeni").addEventListener("click", () => gecisBak("h"));
+$("tasima-geri").addEventListener("click", () => tasimaAdim(-1));
+$("tasima-ileri").addEventListener("click", () => tasimaAdim(1));
+$("tasima-hepsi").addEventListener("click", () => tasimaSec(null));
+$("tasima-liste").addEventListener("click", gecisListe);
 $("cephe-onceki").addEventListener("click", () => cepheAc(cz.cephe - 1));
 $("cephe-sonraki").addEventListener("click", () => cepheAc(cz.cephe + 1));
 $("cephe-kapat").addEventListener("click", cepheKapat);
@@ -2106,6 +2368,7 @@ async function ac(buf, kaynak) {
   await new Promise((r) => setTimeout(r, 30));
   try {
     const m = cozumle(await acil(buf));
+    gecisKapat();
     modelYukle(m);
     M = m; secimYap(null);
     M.merkez = [0, 1, 2].map((i) => (m.meta.alt[i] + m.meta.ust[i]) / 2);
